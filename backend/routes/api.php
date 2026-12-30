@@ -1,9 +1,9 @@
 <?php
-use Illuminate\\Support\\Facades\\Route;
-use App\\Http\\Controllers\\Api\\AuthController;
-use App\\Http\\Controllers\\Api\\DashboardController;
-use App\\Http\\Controllers\\Api\\WaterPointController;
-use App\\Http\\Controllers\\Api\\BreakdownReportController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\WaterPointController;
+use App\Http\Controllers\Api\BreakdownReportController;
 Route::prefix('v1')->group(function(){
  Route::prefix('auth')->group(function(){
   Route::post('/register',[AuthController::class,'register'])->middleware('throttle:5,1');
