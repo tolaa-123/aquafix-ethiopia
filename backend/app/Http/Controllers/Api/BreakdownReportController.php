@@ -1,0 +1,42 @@
+<?php
+namespace App\\Http\\Controllers\\Api;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\BreakdownReport;
+use App\\Models\\WaterPoint;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Str;
+class BreakdownReportController extends Controller {
+ public function index(Request $r){
+  $q=BreakdownReport::with(['waterPoint','reporter:id,name','technician:id,name'])->latest();
+  if($r->user()->role==='community')$q->where('reported_by',$r->user()->id);
+  if($r->user()->role==='technician')$q->where('assigned_to',$r->user()->id);
+  if($r->user()->role==='supplier')abort(403);
+  return response()->json($q->paginate(20));
+ }
+ public function store(Request $r){
+  abort_unless(in_array($r->user()->role,['community','supervisor','administrator'],true),403);
+  $d=$r->validate(['water_point_id'=>['required','exists:water_points,id'],'issue_type'=>['required','string','max:80'],'description'=>['required','string','min:10','max:5000'],'priority'=>['required','in:low,medium,high,critical']]);
+  $point=WaterPoint::findOrFail($d['water_point_id']);
+  abort_if($r->user()->role==='community'&&$point->created_by!==$r->user()->id,403);
+  $report=BreakdownReport::create($d+['report_code'=>'AFR-'.Str::upper(Str::random(8)),'reported_by'=>$r->user()->id,'status'=>'submitted']);
+  return response()->json(['report'=>$report->load('waterPoint')],201);
+ }
+ public function show(Request $r,BreakdownReport $breakdownReport){
+  $this->authorizeView($r,$breakdownReport);
+  return response()->json(['report'=>$breakdownReport->load(['waterPoint','reporter:id,name','technician:id,name'])]);
+ }
+ public function update(Request $r,BreakdownReport $breakdownReport){
+  $role=$r->user()->role;
+  abort_unless(in_array($role,['administrator','supervisor'],true)||($role==='technician'&&$breakdownReport->assigned_to===$r->user()->id),403);
+  $d=$r->validate(['status'=>['sometimes','in:under_review,assigned,in_progress,resolved,rejected'],'priority'=>['sometimes','in:low,medium,high,critical'],'assigned_to'=>['sometimes','nullable','exists:users,id'],'supervisor_notes'=>['sometimes','nullable','string','max:3000']]);
+  if(isset($d['assigned_to'])){$target=\\App\\Models\\User::findOrFail($d['assigned_to']);abort_unless($target->role==='technician'&&$target->is_active,422,'Assignee must be an active technician.');if($role==='technician')abort(403);}
+  $breakdownReport->update($d);
+  return response()->json(['report'=>$breakdownReport->fresh()->load(['waterPoint','reporter:id,name','technician:id,name'])]);
+ }
+ private function authorizeView(Request $r,BreakdownReport $report):void{
+  $u=$r->user();if($u->role==='administrator'||$u->role==='supervisor')return;
+  if($u->role==='community'&&$report->reported_by===$u->id)return;
+  if($u->role==='technician'&&$report->assigned_to===$u->id)return;
+  abort(403);
+ }
+}
