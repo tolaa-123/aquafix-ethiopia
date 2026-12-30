@@ -8,6 +8,7 @@ use Illuminate\\Http\\Request;
 use Illuminate\\Support\\Facades\\Auth;
 use Illuminate\\Support\\Facades\\DB;
 use Illuminate\\Support\\Facades\\Password;
+use Illuminate\\Support\\Str;
 use Illuminate\\Validation\\Rules\\Password as PasswordRule;
 use Illuminate\\Validation\\ValidationException;
 class AuthController extends Controller {
@@ -43,6 +44,12 @@ class AuthController extends Controller {
   $d=$r->validate(['identity'=>['required','string']]);$u=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->first();
   if($u?->email)Password::sendResetLink(['email'=>$u->email]);
   return response()->json(['message'=>'If an eligible account exists, recovery instructions will be sent to its registered email. Phone recovery requires an SMS recovery integration.']);
+ }
+ public function resetPassword(Request $r){
+  $d=$r->validate(['email'=>['required','email'],'token'=>['required'],'password'=>['required',PasswordRule::min(10)->letters()->numbers(),'confirmed']]);
+  $status=Password::reset($d,function($user,$password){$user->forceFill(['password'=>$password,'remember_token'=>Str::random(60)])->save();$user->tokens()->delete();});
+  if($status!==Password::PASSWORD_RESET)throw ValidationException::withMessages(['email'=>[__($status)]]);
+  return response()->json(['message'=>'Password reset successfully.']);
  }
  private function safeUser(User $u):array{return ['id'=>$u->id,'name'=>$u->name,'email'=>$u->email,'phone'=>$u->phone,'role'=>$u->role];}
 }
