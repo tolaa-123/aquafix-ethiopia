@@ -1,23 +1,155 @@
 <?php
-namespace App\\Http\\Controllers\\Api;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\User;
-use App\\Services\\ContactVerificationService;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Str;
-class DashboardController extends Controller {
- public function show(Request $r){
-  $u=$r->user();
-  return response()->json(['user'=>['id'=>$u->id,'name'=>$u->name,'role'=>$u->role],'workspace'=>match($u->role){'administrator'=>'Platform administration','supervisor'=>'Operations supervision','technician'=>'My repair assignments','supplier'=>'Spare-parts workspace',default=>'Community water services'}]);
- }
- public function users(){
-  return response()->json(['users'=>User::query()->select('id','name','email','phone','role','is_active','created_at')->latest()->paginate(25)]);
- }
- public function storeUser(Request $r,ContactVerificationService $verification){
-  $d=$r->validate(['name'=>['required','string','max:120'],'email'=>['required','email','max:190','unique:users,email'],'phone'=>['nullable','string','max:25','unique:users,phone'],'role'=>['required','in:administrator,supervisor,technician,supplier,community']]);
-  if(empty($d['email']))return response()->json(['message'=>'An email address is required for secure invited-account password setup.'],422);
-  $u=User::create(['name'=>$d['name'],'email'=>$d['email']??null,'phone'=>$d['phone']??null,'password'=>Str::random(48),'must_set_password'=>true,'role'=>$d['role'],'is_active'=>false]);
-  try{$verification->send($u);}catch(\\Throwable $e){$u->delete();throw $e;}
-  return response()->json(['message'=>'User invitation created. The user must verify their contact and complete account activation.','user'=>['id'=>$u->id,'name'=>$u->name,'email'=>$u->email,'phone'=>$u->phone,'role'=>$u->role]],201);
- }
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\ContactVerificationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class DashboardController extends Controller
+{
+    public function show(Request $request)
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'role' => $user->role,
+            ],
+            'workspace' => match ($user->role) {
+                'administrator' => 'Platform administration',
+                'supervisor' => 'Operations supervision',
+                'technician' => 'My repair assignments',
+                'supplier' => 'Spare-parts workspace',
+                default => 'Community water services',
+            },
+        ]);
+    }
+
+    public function users(Request $request)
+    {
+        $query = User::query()
+            ->select('id', 'name', 'email', 'phone', 'role', 'is_active', 'email_verified_at', 'phone_verified_at', 'created_at')
+            ->latest();
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->string('search'));
+            $query->where(function ($builder) use ($search) {
+                $builder->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->string('role'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->string('status') === 'active');
+        }
+
+        return response()->json(['users' => $query->paginate(25)->withQueryString()]);
+    }
+
+    public function storeUser(Request $request, ContactVerificationService $verification)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:25', 'unique:users,phone'],
+            'role' => ['required', 'in:administrator,supervisor,technician,supplier,community'],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'password' => Str::random(48),
+            'must_set_password' => true,
+            'role' => $data['role'],
+            'is_active' => false,
+        ]);
+
+        try {
+            $verification->send($user);
+        } catch (\Throwable $exception) {
+            $user->delete();
+            throw $exception;
+        }
+
+        return response()->json([
+            'message' => 'Invitation created. The user must verify their email and set a password before signing in.',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'role' => $user->role,
+                'is_active' => $user->is_active,
+            ],
+        ], 201);
+    }
+
+    public function updateUser(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:25', 'unique:users,phone,' . $user->id],
+            'role' => ['sometimes', 'required', 'in:administrator,supervisor,technician,supplier,community'],
+            'is_active' => ['sometimes', 'required', 'boolean'],
+        ]);
+
+        if ($user->is($request->user()) && (
+            (array_key_exists('role', $data) && $data['role'] !== 'administrator') ||
+            (array_key_exists('is_active', $data) && $data['is_active'] === false)
+        )) {
+            throw ValidationException::withMessages([
+                'user' => 'You cannot remove your own administrator role or suspend your own account.',
+            ]);
+        }
+
+        if (($data['is_active'] ?? false) === true && !$user->hasVerifiedContact()) {
+            throw ValidationException::withMessages([
+                'is_active' => 'This account cannot be activated until its registered contact method is verified.',
+            ]);
+        }
+
+        DB::transaction(function () use ($user, $data) {
+            $willStopBeingActiveAdmin = $user->role === 'administrator'
+                && $user->is_active
+                && (
+                    (array_key_exists('role', $data) && $data['role'] !== 'administrator') ||
+                    (array_key_exists('is_active', $data) && $data['is_active'] === false)
+                );
+
+            if ($willStopBeingActiveAdmin) {
+                $activeAdmins = User::query()
+                    ->where('role', 'administrator')
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($activeAdmins <= 1) {
+                    throw ValidationException::withMessages([
+                        'user' => 'The last active administrator cannot be demoted or suspended.',
+                    ]);
+                }
+            }
+
+            $user->fill($data)->save();
+        });
+
+        return response()->json([
+            'message' => 'User account updated.',
+            'user' => $user->fresh()->only([
+                'id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at',
+            ]),
+        ]);
+    }
 }
