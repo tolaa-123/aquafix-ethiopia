@@ -14,9 +14,9 @@ use Illuminate\\Validation\\Rules\\Password as PasswordRule;
 use Illuminate\\Validation\\ValidationException;
 class AuthController extends Controller {
  public function register(Request $request,ContactVerificationService $verification){
-  $d=$request->validate(['name'=>['required','string','max:120'],'email'=>['nullable','required_without:phone','email','max:190','unique:users,email'],'phone'=>['nullable','required_without:email','string','max:25','unique:users,phone'],'password'=>['required',PasswordRule::min(10)->letters()->numbers(),'confirmed'],'role'=>['required','in:community,technician,supplier']]);
+  $d=$request->validate(['name'=>['required','string','max:120'],'email'=>['nullable','required_without:phone','email','max:190','unique:users,email'],'phone'=>['nullable','required_without:email','string','max:25','unique:users,phone'],'password'=>['required',PasswordRule::min(10)->letters()->numbers(),'confirmed'],]);
   if(empty($d['email'])===empty($d['phone']))throw ValidationException::withMessages(['contact'=>'Provide exactly one email or phone number.']);
-  $user=User::create(['name'=>$d['name'],'email'=>$d['email']??null,'phone'=>$d['phone']??null,'password'=>$d['password'],'role'=>$d['role'],'is_active'=>false]);
+  $user=User::create(['name'=>$d['name'],'email'=>$d['email']??null,'phone'=>$d['phone']??null,'password'=>$d['password'] ,'role'=>'community','is_active'=>false]);
   try{$verification->send($user);}catch(\\Throwable $e){$user->delete();throw $e;}
   return response()->json(['message'=>'Account created. Enter the verification code sent to your contact method.','verification_required'=>true],201);
  }
