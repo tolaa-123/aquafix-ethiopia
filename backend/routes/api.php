@@ -1,7 +1,9 @@
 <?php
 use Illuminate\\Support\\Facades\\Route;
 use App\\Http\\Controllers\\Api\\AuthController;
-use App\\Http\\Controllers\\Api\\DashboardController;\nuse App\\Http\\Controllers\\Api\\WaterPointController;\nuse App\\Http\\Controllers\\Api\\BreakdownReportController;
+use App\\Http\\Controllers\\Api\\DashboardController;
+use App\\Http\\Controllers\\Api\\WaterPointController;
+use App\\Http\\Controllers\\Api\\BreakdownReportController;
 Route::prefix('v1')->group(function(){
  Route::prefix('auth')->group(function(){
   Route::post('/register',[AuthController::class,'register'])->middleware('throttle:5,1');
@@ -10,8 +12,23 @@ Route::prefix('v1')->group(function(){
   Route::post('/resend-verification',[AuthController::class,'resend'])->middleware('throttle:3,1');
   Route::post('/forgot-password',[AuthController::class,'forgotPassword'])->middleware('throttle:5,1');
   Route::post('/reset-password',[AuthController::class,'resetPassword'])->middleware('throttle:5,1');
-  Route::middleware('auth:sanctum')->group(function(){Route::get('/me',[AuthController::class,'me']);Route::post('/logout',[AuthController::class,'logout']);});
+  Route::middleware('auth:sanctum')->group(function(){
+   Route::get('/me',[AuthController::class,'me']);
+   Route::post('/logout',[AuthController::class,'logout']);
+  });
  });
- Route::middleware('auth:sanctum')->group(function(){\n  Route::get('/dashboard',[DashboardController::class,'show']);\n  Route::get('/water-points',[WaterPointController::class,'index']);\n  Route::post('/water-points',[WaterPointController::class,'store']);\n  Route::get('/water-points/{waterPoint}',[WaterPointController::class,'show']);\n  Route::get('/breakdown-reports',[BreakdownReportController::class,'index']);\n  Route::post('/breakdown-reports',[BreakdownReportController::class,'store']);\n  Route::get('/breakdown-reports/{breakdownReport}',[BreakdownReportController::class,'show']);\n  Route::patch('/breakdown-reports/{breakdownReport}',[BreakdownReportController::class,'update']);\n });
- Route::middleware(['auth:sanctum','role:administrator'])->group(function(){Route::get('/admin/users',[DashboardController::class,'users']);Route::post('/admin/users',[DashboardController::class,'storeUser']);});
+ Route::middleware('auth:sanctum')->group(function(){
+  Route::get('/dashboard',[DashboardController::class,'show']);
+  Route::get('/water-points',[WaterPointController::class,'index']);
+  Route::post('/water-points',[WaterPointController::class,'store']);
+  Route::get('/water-points/{waterPoint}',[WaterPointController::class,'show']);
+  Route::get('/breakdown-reports',[BreakdownReportController::class,'index']);
+  Route::post('/breakdown-reports',[BreakdownReportController::class,'store']);
+  Route::get('/breakdown-reports/{breakdownReport}',[BreakdownReportController::class,'show']);
+  Route::patch('/breakdown-reports/{breakdownReport}',[BreakdownReportController::class,'update']);
+ });
+ Route::middleware(['auth:sanctum','role:administrator'])->group(function(){
+  Route::get('/admin/users',[DashboardController::class,'users']);
+  Route::post('/admin/users',[DashboardController::class,'storeUser']);
+ });
 });
