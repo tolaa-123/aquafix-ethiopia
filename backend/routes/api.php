@@ -13,5 +13,5 @@ Route::prefix('v1')->group(function(){
   Route::middleware('auth:sanctum')->group(function(){Route::get('/me',[AuthController::class,'me']);Route::post('/logout',[AuthController::class,'logout']);});
  });
  Route::middleware('auth:sanctum')->get('/dashboard',[DashboardController::class,'show']);
- Route::middleware(['auth:sanctum','role:administrator'])->get('/admin/users',[DashboardController::class,'users']);
+ Route::middleware(['auth:sanctum','role:administrator'])->group(function(){Route::get('/admin/users',[DashboardController::class,'users']);Route::post('/admin/users',[DashboardController::class,'storeUser']);});
 });
