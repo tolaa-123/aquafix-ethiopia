@@ -1,9 +1,9 @@
 <?php
-namespace App\\Services;
-use App\\Models\\User;
-use App\\Models\\VerificationCode;
-use Illuminate\\Support\\Facades\\Http;
-use Illuminate\\Support\\Facades\\Mail;
+namespace App\Services;
+use App\Models\User;
+use App\Models\VerificationCode;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use RuntimeException;
 class ContactVerificationService {
  public function send(User $user):void {

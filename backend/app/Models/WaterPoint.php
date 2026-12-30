@@ -1,6 +1,6 @@
 <?php
-namespace App\\Models;
-use Illuminate\\Database\\Eloquent\\Model;
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
 class WaterPoint extends Model {
  protected $fillable=['public_id','name','region','zone','woreda','kebele','scheme_type','latitude','longitude','status','created_by'];
  protected function casts():array{return ['latitude'=>'decimal:7','longitude'=>'decimal:7'];}
