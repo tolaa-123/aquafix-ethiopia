@@ -8,6 +8,7 @@ use Illuminate\\Http\\Request;
 use Illuminate\\Support\\Facades\\Auth;
 use Illuminate\\Support\\Facades\\DB;
 use Illuminate\\Support\\Facades\\Password;
+use Illuminate\\Support\\Facades\\Mail;
 use Illuminate\\Support\\Str;
 use Illuminate\\Validation\\Rules\\Password as PasswordRule;
 use Illuminate\\Validation\\ValidationException;
@@ -41,9 +42,14 @@ class AuthController extends Controller {
  public function me(Request $r){return response()->json(['user'=>$this->safeUser($r->user())]);}
  public function logout(Request $r){Auth::guard('web')->logout();$r->session()->invalidate();$r->session()->regenerateToken();return response()->json(['message'=>'Signed out.']);}
  public function forgotPassword(Request $r){
-  $d=$r->validate(['identity'=>['required','string']]);$u=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->first();
-  if($u?->email)Password::sendResetLink(['email'=>$u->email]);
-  return response()->json(['message'=>'If an eligible account exists, recovery instructions will be sent to its registered email. Phone recovery requires an SMS recovery integration.']);
+  $d=$r->validate(['identity'=>['required','string']]);
+  $u=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->first();
+  if($u?->email){
+   $token=Password::createToken($u);
+   $url=rtrim(config('app.frontend_url',env('FRONTEND_URL','')),'/').'/reset-password?token='.urlencode($token).'&email='.urlencode($u->email);
+   Mail::raw("Use this secure link to reset your AquaFix password: {$url}\n\nIf you did not request this, ignore this message. The link expires according to the password reset policy.",fn($mail)=>$mail->to($u->email)->subject('Reset your AquaFix password'));
+  }
+  return response()->json(['message'=>'If an eligible account exists, password recovery instructions will be sent to its registered email. Phone recovery requires an SMS recovery integration.']);
  }
  public function resetPassword(Request $r){
   $d=$r->validate(['email'=>['required','email'],'token'=>['required'],'password'=>['required',PasswordRule::min(10)->letters()->numbers(),'confirmed']]);
