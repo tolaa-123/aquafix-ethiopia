@@ -1,23 +1,23 @@
 <?php
-namespace App\\Http\\Controllers\\Api;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\User;
-use App\\Models\\VerificationCode;
-use App\\Services\\ContactVerificationService;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Auth;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Password;
-use Illuminate\\Support\\Facades\\Mail;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\Rules\\Password as PasswordRule;
-use Illuminate\\Validation\\ValidationException;
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\VerificationCode;
+use App\Services\ContactVerificationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Validation\ValidationException;
 class AuthController extends Controller {
  public function register(Request $request,ContactVerificationService $verification){
   $d=$request->validate(['name'=>['required','string','max:120'],'email'=>['nullable','required_without:phone','email','max:190','unique:users,email'],'phone'=>['nullable','required_without:email','string','max:25','unique:users,phone'],'password'=>['required',PasswordRule::min(10)->letters()->numbers(),'confirmed'],]);
   if(empty($d['email'])===empty($d['phone']))throw ValidationException::withMessages(['contact'=>'Provide exactly one email or phone number.']);
   $user=User::create(['name'=>$d['name'],'email'=>$d['email']??null,'phone'=>$d['phone']??null,'password'=>$d['password'] ,'role'=>'community','is_active'=>false]);
-  try{$verification->send($user);}catch(\\Throwable $e){$user->delete();throw $e;}
+  try{$verification->send($user);}catch(\Throwable $e){$user->delete();throw $e;}
   return response()->json(['message'=>'Account created. Enter the verification code sent to your contact method.','verification_required'=>true],201);
  }
  public function verify(Request $request){

@@ -1,7 +1,7 @@
 <?php
-namespace App\\Console\\Commands;
-use App\\Models\\User;
-use Illuminate\\Console\\Command;
+namespace App\Console\Commands;
+use App\Models\User;
+use Illuminate\Console\Command;
 class CreateAdministrator extends Command {
  protected $signature='aqua:make-admin {name} {email}';
  protected $description='Create or promote the initial AquaFix administrator account.';

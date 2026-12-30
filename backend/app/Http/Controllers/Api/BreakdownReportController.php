@@ -1,10 +1,10 @@
 <?php
-namespace App\\Http\\Controllers\\Api;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\BreakdownReport;
-use App\\Models\\WaterPoint;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Str;
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;
+use App\Models\BreakdownReport;
+use App\Models\WaterPoint;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 class BreakdownReportController extends Controller {
  public function index(Request $r){
   $q=BreakdownReport::with(['waterPoint','reporter:id,name','technician:id,name'])->latest();
@@ -29,7 +29,7 @@ class BreakdownReportController extends Controller {
   $role=$r->user()->role;
   abort_unless(in_array($role,['administrator','supervisor'],true)||($role==='technician'&&$breakdownReport->assigned_to===$r->user()->id),403);
   $d=$r->validate(['status'=>['sometimes','in:under_review,assigned,in_progress,resolved,rejected'],'priority'=>['sometimes','in:low,medium,high,critical'],'assigned_to'=>['sometimes','nullable','exists:users,id'],'supervisor_notes'=>['sometimes','nullable','string','max:3000']]);
-  if(isset($d['assigned_to'])){$target=\\App\\Models\\User::findOrFail($d['assigned_to']);abort_unless($target->role==='technician'&&$target->is_active,422,'Assignee must be an active technician.');if($role==='technician')abort(403);}
+  if(isset($d['assigned_to'])){$target=\App\Models\User::findOrFail($d['assigned_to']);abort_unless($target->role==='technician'&&$target->is_active,422,'Assignee must be an active technician.');if($role==='technician')abort(403);}
   $breakdownReport->update($d);
   return response()->json(['report'=>$breakdownReport->fresh()->load(['waterPoint','reporter:id,name','technician:id,name'])]);
  }

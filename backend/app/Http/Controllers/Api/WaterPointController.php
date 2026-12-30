@@ -1,9 +1,9 @@
 <?php
-namespace App\\Http\\Controllers\\Api;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\WaterPoint;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Str;
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;
+use App\Models\WaterPoint;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 class WaterPointController extends Controller {
  public function index(Request $r){
   $q=WaterPoint::query()->with('creator:id,name')->latest();
