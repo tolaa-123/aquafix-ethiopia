@@ -110,14 +110,14 @@ function App() {
             <article className="trust-card"><div className="trust-icon"><ShieldCheck size={18}/></div><div><strong>Prototype environment</strong><p>Reports are temporary and stored only in this browser session. Sign-in, API and database are not connected yet.</p></div></article>
           </div>
         </section>
-      </> : <section className="module-placeholder"><div className="module-icon"><activeIcon name={active}/></div><span className="eyebrow">AQUIFIX WORKSPACE</span><h2>{active}</h2><p>This module is part of the product roadmap. We will build it after the dashboard foundation is approved.</p><button className="button-primary" onClick={() => setActive('Overview')}>Return to overview <ArrowRight size={16}/></button></section>}
+      </> : <section className="module-placeholder"><div className="module-icon"><ActiveIcon name={active}/></div><span className="eyebrow">AQUIFIX WORKSPACE</span><h2>{active}</h2><p>This module is part of the product roadmap. We will build it after the dashboard foundation is approved.</p><button className="button-primary" onClick={() => setActive('Overview')}>Return to overview <ArrowRight size={16}/></button></section>}
     </main>
 
     {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><form className="report-modal" onSubmit={saveReport} onClick={e => e.stopPropagation()}><div className="modal-heading"><div><span className="eyebrow">NEW SERVICE REQUEST</span><h2>Create breakdown report</h2><p>Add a sample report to the prototype.</p></div><button type="button" className="icon-button" onClick={() => setShowForm(false)} aria-label="Close"><X size={18}/></button></div><label>Location / Woreda<input required value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Gursum Woreda, East Hararghe"/></label><label>Problem reported<input required value={issue} onChange={e => setIssue(e.target.value)} placeholder="e.g. Broken handpump handle"/></label><div className="modal-actions"><button type="button" className="button-muted" onClick={() => setShowForm(false)}>Cancel</button><button className="button-primary" type="submit">Save sample report <ArrowRight size={15}/></button></div></form></div>}
   </div>
 }
 
-function activeIcon({ name }: { name: string }) {
+function ActiveIcon({ name }: { name: string }) {
   const item = nav.find(n => n.label === name)
   const Icon = item?.icon ?? ClipboardList
   return <Icon size={25}/>
