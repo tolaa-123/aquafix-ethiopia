@@ -26,7 +26,8 @@ class AuthController extends Controller {
   $v=VerificationCode::where('user_id',$user->id)->whereNull('used_at')->latest()->first();
   if(!$v||$v->expires_at->isPast()||$v->attempts>=5||!hash_equals($v->code_hash,hash('sha256',$d['code']))){if($v)$v->increment('attempts');throw ValidationException::withMessages(['code'=>'Verification code is invalid or expired.']);}
   DB::transaction(function()use($v,$user){$v->update(['used_at'=>now()]);$user->forceFill($user->email?['email_verified_at'=>now(),'is_active'=>true]:['phone_verified_at'=>now(),'is_active'=>true])->save();});
-  return response()->json(['message'=>'Contact verified. You can now sign in.']);
+  if($user->must_set_password && $user->email){$token=Password::createToken($user);$url=rtrim(env('FRONTEND_URL',''),'/').'/reset-password?token='.urlencode($token).'&email='.urlencode($user->email);Mail::raw("Your AquaFix account invitation is verified. Set your password using this link: {$url}",fn($mail)=>$mail->to($user->email)->subject('Complete your AquaFix account setup'));}
+  return response()->json(['message'=>$user->must_set_password?'Contact verified. Check your email for a secure link to set your password.':'Contact verified. You can now sign in.']);
  }
  public function resend(Request $request,ContactVerificationService $verification){
   $d=$request->validate(['identity'=>['required','string']]);$user=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->first();
@@ -53,7 +54,7 @@ class AuthController extends Controller {
  }
  public function resetPassword(Request $r){
   $d=$r->validate(['email'=>['required','email'],'token'=>['required'],'password'=>['required',PasswordRule::min(10)->letters()->numbers(),'confirmed']]);
-  $status=Password::reset($d,function($user,$password){$user->forceFill(['password'=>$password,'remember_token'=>Str::random(60)])->save();$user->tokens()->delete();});
+  $status=Password::reset($d,function($user,$password){$user->forceFill(['password'=>$password,'remember_token'=>Str::random(60),'must_set_password'=>false])->save();$user->tokens()->delete();});
   if($status!==Password::PASSWORD_RESET)throw ValidationException::withMessages(['email'=>[__($status)]]);
   return response()->json(['message'=>'Password reset successfully.']);
  }
