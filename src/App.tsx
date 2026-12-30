@@ -46,7 +46,7 @@ function DashboardShell(){
  const [notice,setNotice]=useState('');
  const [profileOpen,setProfileOpen]=useState(false);
  const [notifications,setNotifications]=useState(false);
- const [rows,setRows]=useState(config.rows);
+ const rows=config.rows;
  const [formValue,setFormValue]=useState('');
  const [statusFilter,setStatusFilter]=useState('All statuses');
  const [period,setPeriod]=useState('Last 30 days');
