@@ -1,126 +1,30 @@
-import { useMemo, useState } from 'react'
-import {
-  Activity, AlertCircle, ArrowRight, Bell, CheckCircle2, ChevronDown,
-  ClipboardList, Droplets, Gauge, LayoutDashboard, MapPin, Menu, Package,
-  Plus, Search, Settings2, ShieldCheck, Truck, Users, Wrench, X,
-  ArrowUpRight, Clock3
-} from 'lucide-react'
+import { FormEvent, useState } from 'react'
+import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown, Droplets, Globe2, Menu, ShieldCheck, Sprout, Users, Wrench, X, Mail, LockKeyhole, Phone, Building2, Eye, EyeOff } from 'lucide-react'
 
-type Report = {
-  id: string; scheme: string; location: string; issue: string
-  priority: 'Critical' | 'High' | 'Medium'
-  status: 'Needs review' | 'Assigned' | 'In progress'
-  age: string
+const API = (import.meta as any).env?.VITE_API_URL?.replace(/\/$/, '') || ''
+type Role = 'administrator' | 'supervisor' | 'technician' | 'supplier' | 'community'
+const destinations: Record<Role,string> = {
+  administrator:'/dashboard/admin', supervisor:'/dashboard/supervisor',
+  technician:'/dashboard/technician', supplier:'/dashboard/supplier',
+  community:'/dashboard/community'
 }
 
-const seedReports: Report[] = [
-  { id: 'AF-0248', scheme: 'Babile No. 02 Borehole', location: 'Babile Woreda · East Hararghe', issue: 'Pump not starting', priority: 'Critical', status: 'Needs review', age: '24 min ago' },
-  { id: 'AF-0247', scheme: 'Tulu Kebele Water Point', location: 'Gursum Woreda · East Hararghe', issue: 'Low water output', priority: 'High', status: 'Assigned', age: '2 hours ago' },
-  { id: 'AF-0246', scheme: 'Kersa Rural Scheme', location: 'Kersa Woreda · East Hararghe', issue: 'Pipe leakage', priority: 'Medium', status: 'In progress', age: '5 hours ago' },
-]
+function Brand(){return <a className="site-brand" href="/"><span className="brand-symbol"><Droplets size={23}/></span><span><b>AquaFix</b><small>ETHIOPIA</small></span></a>}
+function Header(){const [open,setOpen]=useState(false);return <header className="public-header"><div className="public-header-inner"><Brand/><nav className={open?'public-nav nav-open':'public-nav'}><a href="/#about" onClick={()=>setOpen(false)}>About</a><a href="/#how-it-works" onClick={()=>setOpen(false)}>How it works</a><a href="/#solutions" onClick={()=>setOpen(false)}>Solutions</a><a href="/#impact" onClick={()=>setOpen(false)}>Our impact</a><a className="nav-mobile-login" href="/login">Sign in</a></nav><div className="header-actions"><a className="header-login" href="/login">Sign in</a><a className="button-primary header-cta" href="/register">Get started <ArrowUpRight size={15}/></a></div><button className="header-menu" onClick={()=>setOpen(!open)} aria-label="Toggle menu">{open?<X/>:<Menu/>}</button></div></header>}
 
-const nav = [
-  { label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' },
-  { label: 'Breakdown reports', icon: ClipboardList, count: '12', group: 'WORKSPACE' },
-  { label: 'Work orders', icon: Wrench, group: 'WORKSPACE' },
-  { label: 'Spare parts', icon: Package, group: 'WORKSPACE' },
-  { label: 'Technicians', icon: Users, group: 'WORKSPACE' },
-  { label: 'Suppliers', icon: Truck, group: 'WORKSPACE' },
-  { label: 'Reports & analytics', icon: Gauge, group: 'MANAGEMENT' },
-  { label: 'Settings', icon: Settings2, group: 'MANAGEMENT' },
-]
+function Landing(){return <div className="public-site"><Header/><main><section className="landing-hero"><div className="hero-glow"/><div className="landing-hero-inner"><div className="hero-content"><div className="eyebrow-pill"><span/> WATER INFRASTRUCTURE · CONNECTED</div><h1>Keeping water flowing.<br/><em>Connecting communities.</em></h1><p className="landing-lead">AquaFix helps communities, water offices, technicians and suppliers coordinate rural water maintenance — from the first breakdown report to a verified repair.</p><div className="landing-actions"><a className="button-primary button-large" href="/register">Join the AquaFix network <ArrowRight size={17}/></a><a className="button-quiet" href="/#how-it-works">Discover how it works <ArrowUpRight size={16}/></a></div><div className="hero-proof"><span><ShieldCheck size={16}/> Account-based access</span><span><Globe2 size={16}/> Built for local teams</span></div></div><div className="hero-art" aria-label="Illustration of connected rural water infrastructure"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="water-illustration"><div className="sun-disc"/><div className="hill hill-back"/><div className="hill hill-front"/><div className="water-tower"><div className="tower-top"/><div className="tower-leg left"/><div className="tower-leg right"/><div className="tower-base"/></div><div className="water-drop"><Droplets size={34}/></div><div className="art-tag tag-community"><Users size={15}/> Community</div><div className="art-tag tag-repair"><Wrench size={15}/> Repair network</div><div className="art-tag tag-water"><CheckCircle2 size={15}/> Water restored</div></div></div></div></section>
+<section className="trust-strip"><div><span className="trust-mark"><ShieldCheck size={18}/></span><p><b>One coordinated workspace</b><small>Clear roles. Shared service records.</small></p></div><div><span className="trust-mark"><Users size={18}/></span><p><b>Local teams connected</b><small>Communities, technicians and suppliers.</small></p></div><div><span className="trust-mark"><Sprout size={18}/></span><p><b>Designed for sustainability</b><small>Support maintenance, not just emergencies.</small></p></div></section>
+<section className="content-section" id="about"><div className="section-kicker">WHY AQUAFIX</div><div className="section-intro"><h2>Water service needs a connected response.</h2><p>When a water point breaks down, people need more than a form. They need a clear path from reporting to repair, with the right people and information involved.</p></div><div className="feature-grid" id="solutions"><article className="feature-card feature-highlight"><span className="feature-icon"><ClipboardGlyph/></span><h3>Report with context</h3><p>Capture the water point, issue, urgency and supporting details so service teams can understand what needs attention.</p><a href="/register">Submit a service request <ArrowRight size={15}/></a></article><article className="feature-card"><span className="feature-icon"><Wrench size={21}/></span><h3>Coordinate local repairs</h3><p>Help supervisors assign work and technicians record inspections, repair actions and restoration evidence.</p><a href="/#how-it-works">Explore the workflow <ArrowRight size={15}/></a></article><article className="feature-card"><span className="feature-icon"><Building2 size={21}/></span><h3>Connect spare-parts supply</h3><p>Give suppliers a structured way to share parts information and respond to requests from authorized teams.</p><a href="/register">Join as a supplier <ArrowRight size={15}/></a></article></div></section>
+<section className="workflow-section" id="how-it-works"><div className="workflow-copy"><div className="section-kicker light-kicker">HOW IT WORKS</div><h2>From breakdown<br/>to water restored.</h2><p>A shared workflow makes responsibilities visible and helps teams follow each service request through to its outcome.</p><a href="/register" className="workflow-link">Become part of the network <ArrowRight size={16}/></a></div><div className="workflow-steps"><div><span>01</span><section><b>Community reports</b><small>A water point issue is submitted with location and details.</small></section></div><div><span>02</span><section><b>Supervisor reviews</b><small>The request is checked, prioritized and assigned.</small></section></div><div><span>03</span><section><b>Technician responds</b><small>Inspection, parts used and repair progress are recorded.</small></section></div><div><span>04</span><section><b>Service is verified</b><small>Authorized staff confirm the repair and close the work order.</small></section></div></div></section>
+<section className="impact-section" id="impact"><div className="impact-icon"><Droplets size={28}/></div><div><div className="section-kicker">OUR PURPOSE</div><h2>More reliable water services, supported by better coordination.</h2><p>AquaFix is being developed with a focus on practical operations, accountable service records and the realities of rural connectivity. Public impact figures will be shown only when verified data is available.</p></div><a href="/register" className="button-primary">Get involved <ArrowRight size={16}/></a></section>
+<section className="join-banner"><div><span className="section-kicker light-kicker">AQUAFIX ETHIOPIA</span><h2>Let's keep local water systems working.</h2><p>Create an account to join your community or service team.</p></div><a href="/register" className="button-light">Create an account <ArrowRight size={16}/></a></section></main><footer className="public-footer"><Brand/><span>Supporting reliable rural water maintenance in Ethiopia.</span><div><a href="/login">Sign in</a><a href="/register">Register</a><a href="mailto:hello@aquafix.et">Contact</a></div><small>© {new Date().getFullYear()} AquaFix Ethiopia. Platform information is subject to verification.</small></footer></div>}
 
-function App() {
-  const [active, setActive] = useState('Overview')
-  const [reports, setReports] = useState(seedReports)
-  const [query, setQuery] = useState('')
-  const [showForm, setShowForm] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [location, setLocation] = useState('')
-  const [issue, setIssue] = useState('')
+function ClipboardGlyph(){return <span className="clipboard-glyph">▤</span>}
+function AuthPage({mode}:{mode:'login'|'register'}){const registering=mode==='register';const [identity,setIdentity]=useState('');const [name,setName]=useState('');const [phone,setPhone]=useState('');const [role,setRole]=useState('community');const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const [show,setShow]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [success,setSuccess]=useState('');const [method,setMethod]=useState<'email'|'phone'>('email')
+ async function submit(e:FormEvent){e.preventDefault();setError('');setSuccess('');if(registering&&password!==confirm){setError('Your passwords do not match.');return}setBusy(true);try{await fetch(API+'/sanctum/csrf-cookie',{credentials:'include'});const response=await fetch(API+'/api/v1/auth/'+(registering?'register':'login'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','Accept':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify(registering?{name, email:method==='email'?identity:null, phone:method==='phone'?identity:null, password,password_confirmation:confirm,role}:{identity,password})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||Object.values(data.errors||{}).flat().join(' ')||'Unable to complete your request. Please try again.');if(registering){setSuccess(data.message||'Your account request was received. Follow the verification instructions sent to your contact method.');return}const user=data.user;if(!user?.role)throw new Error('The server response did not include an account role. Please contact support.');window.location.assign(destinations[user.role as Role]||'/dashboard')}catch(err){setError(err instanceof Error?err.message:'Unable to reach AquaFix. Please check your connection.')}finally{setBusy(false)}}
+ return <div className="auth-layout"><aside className="auth-aside"><Brand/><div className="auth-aside-content"><span className="section-kicker light-kicker">AQUAFIX NETWORK</span><h1>{registering?'Join the people keeping water flowing.':'Welcome back to your water operations workspace.'}</h1><p>One coordinated platform for communities, supervisors, technicians and spare-parts suppliers.</p><div className="auth-benefits"><span><CheckCircle2 size={17}/> Role-based workspaces</span><span><CheckCircle2 size={17}/> Connected maintenance records</span><span><CheckCircle2 size={17}/> Secure account access</span></div></div><div className="auth-aside-bottom"><ShieldCheck size={17}/> Built for accountable water service coordination</div></aside><main className="auth-main"><a className="back-home" href="/">← Back to website</a><div className="auth-card"><div className="auth-card-icon"><Droplets size={24}/></div><span className="section-kicker">{registering?'CREATE YOUR ACCOUNT':'SECURE SIGN IN'}</span><h2>{registering?'Get started with AquaFix':'Sign in to AquaFix'}</h2><p className="auth-subtitle">{registering?'Create an account for your role in the water service network.':'Enter your account details to continue to your workspace.'}</p><form onSubmit={submit}>{registering&&<label className="field-label">Full name<div className="input-wrap"><Users size={17}/><input required value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name" autoComplete="name"/></div></label>}{registering&&<><div className="method-switch"><button type="button" className={method==='email'?'selected':''} onClick={()=>setMethod('email')}><Mail size={15}/> Email</button><button type="button" className={method==='phone'?'selected':''} onClick={()=>setMethod('phone')}><Phone size={15}/> Phone</button></div><label className="field-label">{method==='email'?'Email address':'Phone number'}<div className="input-wrap">{method==='email'?<Mail size={17}/>:<Phone size={17}/>}<input required type={method==='email'?'email':'tel'} value={identity} onChange={e=>setIdentity(e.target.value)} placeholder={method==='email'?'name@example.com':'+251 9...'} autoComplete={method==='email'?'email':'tel'}/></div></label><label className="field-label">Account type<select value={role} onChange={e=>setRole(e.target.value)}><option value="community">Community / WASHCO</option><option value="technician">Technician</option><option value="supplier">Spare-parts supplier</option></select><small className="field-help">Supervisor and administrator accounts are created by an authorized administrator.</small></label></>}{!registering&&<label className="field-label">Email or phone number<div className="input-wrap"><Mail size={17}/><input required value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="Enter your email or phone" autoComplete="username"/></div></label>}<label className="field-label">Password<div className="input-wrap"><LockKeyhole size={17}/><input required type={show?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" autoComplete={registering?'new-password':'current-password'}/><button className="password-toggle" type="button" onClick={()=>setShow(!show)} aria-label="Toggle password visibility">{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>{registering&&<label className="field-label">Confirm password<div className="input-wrap"><LockKeyhole size={17}/><input required type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Re-enter your password" autoComplete="new-password"/></div></label>}{!registering&&<div className="forgot-row"><a href="/forgot-password">Forgot password?</a></div>}{error&&<div className="form-alert error">{error}</div>}{success&&<div className="form-alert success">{success}</div>}<button className="button-primary auth-submit" disabled={busy}>{busy?'Please wait…':registering?'Create account':'Sign in'} <ArrowRight size={16}/></button></form><div className="auth-switch">{registering?'Already have an account?':'New to AquaFix?'} <a href={registering?'/login':'/register'}>{registering?'Sign in':'Create an account'}</a></div><div className="auth-security"><ShieldCheck size={15}/> Your account and role permissions are managed securely.</div></div><div className="auth-copyright">© {new Date().getFullYear()} AquaFix Ethiopia</div></main></div>}
 
-  const filtered = useMemo(() => reports.filter(r =>
-    [r.id, r.scheme, r.location, r.issue].join(' ').toLowerCase().includes(query.toLowerCase())
-  ), [reports, query])
+function ForgotPassword(){const [identity,setIdentity]=useState('');const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);async function submit(e:FormEvent){e.preventDefault();setBusy(true);setMessage('');try{await fetch(API+'/sanctum/csrf-cookie',{credentials:'include'});const r=await fetch(API+'/api/v1/auth/forgot-password',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({identity})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'Password recovery is not available yet.');setMessage(d.message||'If the account exists, recovery instructions will be sent.')}catch(e){setMessage(e instanceof Error?e.message:'Could not connect to the service.')}finally{setBusy(false)}}return <div className="auth-layout"><aside className="auth-aside"><Brand/><div className="auth-aside-content"><span className="section-kicker light-kicker">ACCOUNT RECOVERY</span><h1>Let's get you back to your work.</h1><p>Use the email address or phone number associated with your AquaFix account.</p></div></aside><main className="auth-main"><a className="back-home" href="/">← Back to website</a><div className="auth-card"><div className="auth-card-icon"><LockKeyhole size={23}/></div><span className="section-kicker">RESET PASSWORD</span><h2>Forgot your password?</h2><p className="auth-subtitle">Enter your registered email or phone number to request recovery instructions.</p><form onSubmit={submit}><label className="field-label">Email or phone number<div className="input-wrap"><Mail size={17}/><input required value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="Email or phone number"/></div></label>{message&&<div className="form-alert">{message}</div>}<button className="button-primary auth-submit" disabled={busy}>{busy?'Sending…':'Request password reset'} <ArrowRight size={16}/></button></form><div className="auth-switch"><a href="/login">Return to sign in</a></div></div><div className="auth-copyright">© {new Date().getFullYear()} AquaFix Ethiopia</div></main></div>}
 
-  function saveReport(e: React.FormEvent) {
-    e.preventDefault()
-    if (!location.trim() || !issue.trim()) return
-    setReports(current => [{
-      id: `AF-0${249 + current.length - seedReports.length}`,
-      scheme: 'New community report', location, issue,
-      priority: 'Medium', status: 'Needs review', age: 'Just now'
-    }, ...current])
-    setLocation(''); setIssue(''); setShowForm(false)
-  }
-
-  return <div className="app-shell">
-    {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-    <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
-      <div className="brand"><div className="brand-mark"><Droplets size={23}/></div><div><strong>AquaFix</strong><span>ETHIOPIA</span></div><button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={19}/></button></div>
-      <button className="workspace-switch"><span className="workspace-pin"><MapPin size={17}/></span><span><small>WORKSPACE</small><strong>East Hararghe Pilot</strong></span><ChevronDown size={16}/></button>
-      <nav className="side-nav">
-        {nav.map((item, i) => <div key={item.label}>
-          {(i === 0 || item.group !== nav[i - 1].group) && <div className="nav-group">{item.group}</div>}
-          <button className={`nav-link ${active === item.label ? 'active' : ''}`} onClick={() => { setActive(item.label); setMobileOpen(false) }}>
-            <item.icon size={18}/><span>{item.label}</span>{item.count && <em>{item.count}</em>}
-          </button>
-        </div>)}
-      </nav>
-      <div className="sidebar-note"><ShieldCheck size={17}/><div><strong>Built for resilient water</strong><p>Connecting communities, technicians and spare-parts supply.</p></div></div>
-      <div className="profile"><div className="avatar">AD</div><div><strong>Admin workspace</strong><small>Pilot administrator</small></div><ChevronDown size={16}/></div>
-    </aside>
-
-    <main className="main-content">
-      <header className="topbar">
-        <div className="heading-wrap"><button className="menu-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={20}/></button><div><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><h1>{active === 'Overview' ? 'Water operations overview' : active}</h1><p>Keep community water systems running with clear, coordinated maintenance.</p></div></div>
-        <div className="top-actions"><button className="icon-button" aria-label="Search" onClick={() => document.getElementById('report-search')?.focus()}><Search size={18}/></button><button className="icon-button notification" aria-label="Notifications"><Bell size={18}/><i/></button><div className="avatar">AD</div></div>
-      </header>
-
-      {active === 'Overview' ? <>
-        <section className="hero">
-          <div className="hero-copy"><div className="eyebrow"><Activity size={14}/> OPERATIONS AT A GLANCE</div><h2>Reliable water starts with<br className="desktop-break"/> a faster response.</h2><p>One workspace to track reports, coordinate repairs and support local teams.</p></div>
-          <div className="hero-actions"><button className="button-light" onClick={() => setShowForm(true)}><Plus size={17}/> Create report</button><button className="button-outline" onClick={() => setActive('Work orders')}>View work orders <ArrowRight size={15}/></button></div>
-          <div className="hero-decoration"><Droplets size={118}/></div>
-        </section>
-
-        <div className="section-heading"><div><h2>Service overview</h2><p>Illustrative prototype figures · not live operational data</p></div><span className="demo-tag"><span/> DEMO DATA</span></div>
-        <section className="stats-grid">
-          {[
-            { label: 'Water points tracked', value: '248', detail: 'Sample registry', icon: Droplets, tone: 'green' },
-            { label: 'Open breakdowns', value: String(reports.length + 9), detail: '4 marked for urgent review', icon: AlertCircle, tone: 'orange' },
-            { label: 'Repairs in progress', value: '18', detail: 'Sample work-order count', icon: Wrench, tone: 'blue' },
-            { label: 'Technicians listed', value: '09', detail: 'Across 4 sample woredas', icon: Users, tone: 'gold' },
-          ].map(card => <article className="stat-card" key={card.label}><div className="stat-top"><span>{card.label}</span><div className={`stat-icon ${card.tone}`}><card.icon size={19}/></div></div><strong>{card.value}</strong><small>{card.detail}</small></article>)}
-        </section>
-
-        <section className="dashboard-grid">
-          <article className="panel reports-panel">
-            <div className="panel-heading"><div><h2>Recent breakdown reports</h2><p>Latest community service requests</p></div><button className="text-link" onClick={() => setActive('Breakdown reports')}>All reports <ArrowRight size={15}/></button></div>
-            <label className="search-field"><Search size={17}/><input id="report-search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by report, location or issue..."/></label>
-            <div className="table-wrap"><table><thead><tr><th>REPORT & LOCATION</th><th>ISSUE</th><th>PRIORITY</th><th>STATUS</th><th>REPORTED</th></tr></thead><tbody>
-              {filtered.map(r => <tr key={r.id}><td><strong className="report-id">{r.id}</strong><b className="scheme-name">{r.scheme}</b><small className="location-name">{r.location}</small></td><td>{r.issue}</td><td><span className={`priority ${r.priority.toLowerCase()}`}>{r.priority}</span></td><td><span className="status"><i className={r.status === 'Needs review' ? 'red' : r.status === 'Assigned' ? 'amber' : 'green'}/>{r.status}</span></td><td className="age"><Clock3 size={13}/>{r.age}</td></tr>)}
-            </tbody></table>{filtered.length === 0 && <div className="empty-state">No reports match your search.</div>}</div>
-            <div className="panel-footer"><span>Showing {filtered.length} sample reports</span><button onClick={() => setActive('Breakdown reports')}>Open report register <ArrowRight size={14}/></button></div>
-          </article>
-
-          <div className="right-column">
-            <article className="panel performance-panel"><div className="panel-heading"><div><h2>Service performance</h2><p>Monthly repair completion</p></div><span className="period-pill">This month</span></div><div className="performance-number">86<span>%</span><small><ArrowUpRight size={14}/> 4.5% <em>sample trend</em></small></div><div className="progress-track"><span/></div><div className="progress-labels"><span>0%</span><b>Illustrative metric</b><span>100%</span></div><div className="demo-explainer"><AlertCircle size={15}/> Connect verified repair records before using this metric.</div></article>
-            <article className="panel reminders-panel"><div className="panel-heading"><div><h2>Upcoming maintenance</h2><p>Example preventive tasks</p></div><div className="reminder-icon"><CheckCircle2 size={18}/></div></div><div className="reminder-item"><div className="reminder-dot"/> <div><strong>Quarterly pump inspection</strong><small>Babile No. 02 · Due in 3 days</small></div></div><div className="reminder-item"><div className="reminder-dot"/> <div><strong>Water quality follow-up</strong><small>Tulu Kebele · Due in 1 week</small></div></div><button className="text-link" onClick={() => setActive('Work orders')}>View maintenance plan <ArrowRight size={15}/></button></article>
-            <article className="trust-card"><div className="trust-icon"><ShieldCheck size={18}/></div><div><strong>Prototype environment</strong><p>Reports are temporary and stored only in this browser session. Sign-in, API and database are not connected yet.</p></div></article>
-          </div>
-        </section>
-      </> : <section className="module-placeholder"><div className="module-icon"><ActiveIcon name={active}/></div><span className="eyebrow">AQUIFIX WORKSPACE</span><h2>{active}</h2><p>This module is part of the product roadmap. We will build it after the dashboard foundation is approved.</p><button className="button-primary" onClick={() => setActive('Overview')}>Return to overview <ArrowRight size={16}/></button></section>}
-    </main>
-
-    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><form className="report-modal" onSubmit={saveReport} onClick={e => e.stopPropagation()}><div className="modal-heading"><div><span className="eyebrow">NEW SERVICE REQUEST</span><h2>Create breakdown report</h2><p>Add a sample report to the prototype.</p></div><button type="button" className="icon-button" onClick={() => setShowForm(false)} aria-label="Close"><X size={18}/></button></div><label>Location / Woreda<input required value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Gursum Woreda, East Hararghe"/></label><label>Problem reported<input required value={issue} onChange={e => setIssue(e.target.value)} placeholder="e.g. Broken handpump handle"/></label><div className="modal-actions"><button type="button" className="button-muted" onClick={() => setShowForm(false)}>Cancel</button><button className="button-primary" type="submit">Save sample report <ArrowRight size={15}/></button></div></form></div>}
-  </div>
-}
-
-function ActiveIcon({ name }: { name: string }) {
-  const item = nav.find(n => n.label === name)
-  const Icon = item?.icon ?? ClipboardList
-  return <Icon size={25}/>
-}
-
-export default App
+function DashboardShell(){return <div className="dashboard-coming"><Brand/><div className="dashboard-coming-card"><div className="auth-card-icon"><ShieldCheck size={23}/></div><span className="section-kicker">SECURE WORKSPACE</span><h2>Dashboard setup in progress</h2><p>Your dashboard will load after the secure Laravel API and account permissions are connected. We won't show fabricated account data.</p><a href="/login" className="button-primary">Return to sign in <ArrowRight size={16}/></a></div></div>}
+export default function App(){const path=window.location.pathname.replace(/\/$/,'')||'/';if(path==='/login')return <AuthPage mode="login"/>;if(path==='/register')return <AuthPage mode="register"/>;if(path==='/forgot-password')return <ForgotPassword/>;if(path.startsWith('/dashboard'))return <DashboardShell/>;return <Landing/>}
