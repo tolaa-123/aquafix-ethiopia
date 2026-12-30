@@ -1,10 +1,20 @@
-# AquaFix Laravel API foundation
+# AquaFix Laravel API
 
-Laravel 12 backend source. Deploy this directory as the Laravel project root on PHP 8.2+ hosting. The React frontend remains on Vercel.
+Laravel 12 backend foundation. Deploy this directory as the Laravel project root on a PHP 8.2+ host. The React frontend remains on Vercel.
 
-Install with Composer, configure a production .env, generate APP_KEY, configure MySQL, mail, HTTPS, exact frontend origin, session cookie domain and Sanctum stateful domains, then run migrations.
+## Local setup
 
-Routes:
+1. Install PHP 8.2+, Composer and MySQL.
+2. Run composer install.
+3. Copy .env.example to .env.
+4. Set APP_URL, FRONTEND_URL, DB credentials, MAIL settings, SESSION_DOMAIN and SANCTUM_STATEFUL_DOMAINS.
+5. Generate APP_KEY with php artisan key:generate.
+6. Run php artisan migrate.
+7. Configure the frontend VITE_API_URL to the HTTPS API origin.
+8. Run php artisan aqua:make-admin "Platform Admin" admin@example.com to provision the first administrator interactively. The command prompts for a password; it is never committed to source control.
+
+## Authentication routes
+
 - POST /api/v1/auth/register (community, technician, supplier only)
 - POST /api/v1/auth/verify
 - POST /api/v1/auth/resend-verification
@@ -12,9 +22,21 @@ Routes:
 - GET /api/v1/auth/me (session required)
 - POST /api/v1/auth/logout (session required)
 - POST /api/v1/auth/forgot-password
+- POST /api/v1/auth/reset-password
 - GET /api/v1/dashboard (session required)
 - GET /api/v1/admin/users (administrator only)
+- POST /api/v1/admin/users (administrator only)
 
-Email verification uses Laravel's mailer. Phone verification requires an SMS gateway with a confirmed provider API contract; the adapter currently sends JSON fields to, message and sender with bearer authentication. Confirm provider requirements before enabling it.
+Public signup cannot assign administrator or supervisor. Administrators can invite accounts through the protected API. Privileged invitations require email and the invited user sets their password through a time-limited email reset link.
 
-This is not yet a complete deployable Laravel application: Laravel's standard base migrations, config files, session/cache/queue tables, password reset tables, admin provisioning, audit logs, workspace scoping, business modules and tests still need to be added. No real production account or database is provisioned by this commit.
+## Session and deployment security
+
+Sanctum stateful cookie authentication is intended for a first-party SPA. Set exact frontend origins in FRONTEND_URL and CORS. Configure SESSION_DOMAIN and SANCTUM_STATEFUL_DOMAINS for a shared registrable domain (for example, app.example.org and api.example.org), use HTTPS and secure cookies, and verify CSRF/session behavior in production. The default Vercel preview hostname and a separate Laravel Cloud hostname are cross-site; do not assume browser cookies will work between them. A custom shared domain or a deliberately designed token-based architecture is required before production.
+
+## Contact verification
+
+Email verification and email password recovery use Laravel's configured mailer. Phone verification calls the configured SMS_GATEWAY_URL with bearer authentication and JSON fields to, message and sender. Confirm the provider's exact API contract before configuring it. Phone-based password recovery is not yet implemented. Never place mail or SMS secrets in Vite frontend variables.
+
+## Current implementation boundary
+
+This is an initial backend foundation, not a finished production service. It has not yet been installed with Composer, booted, tested against a MySQL instance, or deployed. Remaining work includes end-to-end auth tests, organization/workspace scoping, audit logging, account administration UI, breakdown reports, water points, work orders, spare parts, suppliers, notifications, backup verification, monitoring and security review. Do not onboard real users until these are completed and deployment is verified.
