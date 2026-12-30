@@ -1,6 +1,6 @@
 <?php
-namespace App\\Models;
-use Illuminate\\Database\\Eloquent\\Model;
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
 class BreakdownReport extends Model {
  protected $fillable=['report_code','water_point_id','reported_by','assigned_to','issue_type','description','priority','status','supervisor_notes'];
  public function waterPoint(){return $this->belongsTo(WaterPoint::class);}
