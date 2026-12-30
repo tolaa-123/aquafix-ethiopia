@@ -1,0 +1,48 @@
+<?php
+namespace App\\Http\\Controllers\\Api;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\User;
+use App\\Models\\VerificationCode;
+use App\\Services\\ContactVerificationService;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Auth;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Password;
+use Illuminate\\Validation\\Rules\\Password as PasswordRule;
+use Illuminate\\Validation\\ValidationException;
+class AuthController extends Controller {
+ public function register(Request $request,ContactVerificationService $verification){
+  $d=$request->validate(['name'=>['required','string','max:120'],'email'=>['nullable','required_without:phone','email','max:190','unique:users,email'],'phone'=>['nullable','required_without:email','string','max:25','unique:users,phone'],'password'=>['required',PasswordRule::min(10)->letters()->numbers(),'confirmed'],'role'=>['required','in:community,technician,supplier']]);
+  if(empty($d['email'])===empty($d['phone']))throw ValidationException::withMessages(['contact'=>'Provide exactly one email or phone number.']);
+  $user=User::create(['name'=>$d['name'],'email'=>$d['email']??null,'phone'=>$d['phone']??null,'password'=>$d['password'],'role'=>$d['role'],'is_active'=>false]);
+  try{$verification->send($user);}catch(\\Throwable $e){$user->delete();throw $e;}
+  return response()->json(['message'=>'Account created. Enter the verification code sent to your contact method.','verification_required'=>true],201);
+ }
+ public function verify(Request $request){
+  $d=$request->validate(['identity'=>['required','string'],'code'=>['required','digits:6']]);
+  $user=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->firstOrFail();
+  $v=VerificationCode::where('user_id',$user->id)->whereNull('used_at')->latest()->first();
+  if(!$v||$v->expires_at->isPast()||$v->attempts>=5||!hash_equals($v->code_hash,hash('sha256',$d['code']))){if($v)$v->increment('attempts');throw ValidationException::withMessages(['code'=>'Verification code is invalid or expired.']);}
+  DB::transaction(function()use($v,$user){$v->update(['used_at'=>now()]);$user->forceFill($user->email?['email_verified_at'=>now(),'is_active'=>true]:['phone_verified_at'=>now(),'is_active'=>true])->save();});
+  return response()->json(['message'=>'Contact verified. You can now sign in.']);
+ }
+ public function resend(Request $request,ContactVerificationService $verification){
+  $d=$request->validate(['identity'=>['required','string']]);$user=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->first();
+  if($user&&!$user->hasVerifiedContact())$verification->send($user);
+  return response()->json(['message'=>'If an unverified account exists, a new code has been sent.']);
+ }
+ public function login(Request $request){
+  $d=$request->validate(['identity'=>['required','string'],'password'=>['required','string']]);$field=filter_var($d['identity'],FILTER_VALIDATE_EMAIL)?'email':'phone';
+  if(!Auth::attempt([$field=>$d['identity'],'password'=>$d['password'],'is_active'=>true]))throw ValidationException::withMessages(['identity'=>'Credentials are invalid or account is not verified.']);
+  $request->session()->regenerate();$u=$request->user();
+  return response()->json(['user'=>$this->safeUser($u),'redirect'=>match($u->role){'administrator'=>'/dashboard/admin','supervisor'=>'/dashboard/supervisor','technician'=>'/dashboard/technician','supplier'=>'/dashboard/supplier',default=>'/dashboard/community'}]);
+ }
+ public function me(Request $r){return response()->json(['user'=>$this->safeUser($r->user())]);}
+ public function logout(Request $r){Auth::guard('web')->logout();$r->session()->invalidate();$r->session()->regenerateToken();return response()->json(['message'=>'Signed out.']);}
+ public function forgotPassword(Request $r){
+  $d=$r->validate(['identity'=>['required','string']]);$u=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->first();
+  if($u?->email)Password::sendResetLink(['email'=>$u->email]);
+  return response()->json(['message'=>'If an eligible account exists, recovery instructions will be sent to its registered email. Phone recovery requires an SMS recovery integration.']);
+ }
+ private function safeUser(User $u):array{return ['id'=>$u->id,'name'=>$u->name,'email'=>$u->email,'phone'=>$u->phone,'role'=>$u->role];}
+}
