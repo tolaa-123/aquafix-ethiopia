@@ -1,21 +1,41 @@
 # AquaFix Ethiopia
 
-AquaFix is an AI-assisted rural water infrastructure maintenance and spare-parts coordination platform concept for Ethiopia.
+AquaFix is being developed as a role-based rural water infrastructure maintenance and spare-parts coordination platform for Ethiopia.
 
-## Frontend prototype
+## Current frontend milestone
 
-This repository contains the first React dashboard milestone:
 - React + TypeScript + Vite
-- Tailwind CSS configuration
-- Responsive operations dashboard UI
-- Sample breakdown reports and a local-only report form
+- Responsive public website with product overview and workflow
+- Login, registration (email or phone selection), and password-recovery interfaces
+- Registration roles restricted to Community/WASHCO, Technician, and Supplier
+- Administrator and Supervisor accounts are intended to be provisioned by authorized administrators
+- Login redirects according to the role returned by the Laravel API
+- Laravel Sanctum cookie-authentication integration points
+- No fake accounts, fabricated public impact statistics, or demo sign-in
 
-## Run locally
+## Important current status
+
+The public website is implemented in the frontend. The Laravel API and MySQL database are **not yet deployed**. Therefore login, registration, verification, password recovery, and role dashboards are not production-functional yet. The forms call the documented API endpoints and show an error if the API is unavailable; they do not simulate successful authentication.
+
+See [the API integration contract](docs/backend-api-contract.md).
+
+## Stack
+
+- Frontend: React, TypeScript, Tailwind CSS, Vite, deployed on Vercel
+- Backend target: Laravel REST API, hosted separately
+- Database target: Managed MySQL
+- Authentication target: Laravel Sanctum
+- Authorization: server-side role-based access control and workspace scoping
+
+## Local development
 
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 ```
+
+Set `VITE_API_URL` to the Laravel API origin when the backend is deployed. Do not put secrets in frontend environment variables.
 
 ## Production build
 
@@ -24,13 +44,19 @@ npm run build
 npm run preview
 ```
 
-## Important prototype note
+## Planned role workspaces
 
-The dashboard currently uses illustrative sample data in browser memory. It does not yet provide real authentication, API persistence, role-based access, SMS reporting, or AI diagnosis. These capabilities will be developed and validated in later milestones. AI recommendations must remain advisory and subject to human review.
+- Administrator: platform configuration, users, roles and oversight
+- Supervisor: incident triage, work assignment and service monitoring
+- Technician: assigned jobs, inspections, parts used and repair completion
+- Supplier: parts catalogue, stock and quotations
+- Community/WASHCO: water-point records, breakdown reporting and request tracking
 
-## Planned architecture
+All protected data and actions must be authorized by Laravel policies/middleware. Hiding frontend navigation items alone is not security.
 
-- Frontend: React, TypeScript, Tailwind CSS, PWA/offline support
-- Backend: Laravel REST API
-- Database: MySQL
-- Future capabilities: work orders, technician coordination, spare-parts availability, audit history, multilingual support and carefully governed AI assistance.
+## Product principles
+
+- Public visitors see approved public information only.
+- Private user records, contact details, reports and work orders require authentication and permissions.
+- AI assistance, when introduced, is advisory and subject to human review.
+- Public impact metrics are published only from verified operational data.
