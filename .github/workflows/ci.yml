@@ -27,7 +27,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
         working-directory: backend
       - name: Run backend feature tests
-        run: php artisan test
+        run: composer test
         working-directory: backend
       - name: Check PHP syntax
         run: find backend -name '*.php' -print0 | xargs -0 -n1 php -l
