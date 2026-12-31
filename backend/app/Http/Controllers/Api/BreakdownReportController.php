@@ -23,6 +23,10 @@ class BreakdownReportController extends Controller {
   $d=$r->validate(['water_point_id'=>['required','exists:water_points,id'],'issue_type'=>['required','string','max:80'],'description'=>['required','string','min:10','max:5000'],'priority'=>['required','in:low,medium,high,critical']]);
   $point=WaterPoint::findOrFail($d['water_point_id']);
   abort_if($r->user()->role==='community'&&$point->created_by!==$r->user()->id,403);
+  if($r->user()->role==='supervisor'){
+   $organization=$r->user()->organization;
+   abort_unless($organization&&$organization->is_active&&$organization->woreda===$point->woreda,403);
+  }
   $report=BreakdownReport::create($d+['report_code'=>'AFR-'.Str::upper(Str::random(8)),'reported_by'=>$r->user()->id,'status'=>'submitted']);
   return response()->json(['report'=>$report->load('waterPoint')],201);
  }
