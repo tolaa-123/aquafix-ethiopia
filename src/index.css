@@ -253,3 +253,10 @@ body.dark-mode .admin-users-heading h2,body.dark-mode .admin-user-summary b,body
 
 .admin-users-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-users-actions .button-primary,.admin-users-actions .subtle-button{white-space:nowrap}
 @media(max-width:640px){.admin-users-actions{width:100%;justify-content:flex-start}.admin-users-heading{flex-wrap:wrap}}
+
+
+.admin-analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.admin-analytics-grid>.dashboard-panel{padding:18px;min-width:0}
+.admin-analytics-grid h3{margin:0 0 12px;font-size:15px}
+.admin-analytics-grid p{display:flex;justify-content:space-between;gap:12px;margin:9px 0;padding-bottom:8px;border-bottom:1px solid var(--surface-border,#e2e8f0);text-transform:capitalize}
+@media(max-width:900px){.admin-analytics-grid{grid-template-columns:1fr}}
