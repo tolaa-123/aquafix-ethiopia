@@ -16,8 +16,8 @@ It includes:
   - Administrator: overview, user management, organizations, water points, breakdown reports, repair tracking, parts-request quotation approval, spare parts catalogue, suppliers, reports and profile.
   - Supervisor / Woreda Officer: overview, breakdown review, repair tracking, technician directory, water points, spare parts, suppliers, reports and profile.
   - Technician: assignments, inspection records, repair history, parts requests, availability and profile.
-  - Supplier: inventory, quotations, approved-order fulfilment and business profile.
-  - Community / WASHCO: water points, breakdown reporting, service requests, maintenance history and profile.
+  - Supplier: inventory, quotations, approved-order fulfilment and account profile.
+  - Community / WASHCO: water points, breakdown reporting, service requests, maintenance history and account profile.
 - Search, filters, status workflows, loading/error/empty states and retry controls in the relevant modules.
 - Responsive dashboard navigation, keyboard focus styles and reduced-motion support.
 - Installable PWA shell with cached static assets and offline-aware dashboard access; live data mutations require a network connection and configured API.
@@ -38,7 +38,7 @@ The frontend source is maintained on the `main` branch. Vercel deployment is int
 
 Dashboard modules call the versioned API under `/api/v1`. The frontend is not a substitute for server-side authentication, authorization, validation, organization scoping or persistence. Those guarantees must be enforced and tested by the backend before production use.
 
-Phone-based password recovery, notification delivery, file/photo evidence upload, payment and delivery integrations, and end-to-end testing with real role accounts must not be considered complete unless the corresponding backend services are implemented and verified.
+Supplier business profiles, WASHCO organization profiles, phone-only SMS password recovery, notification delivery, file/photo evidence upload, offline draft synchronization, AI advisory, payment and delivery integrations, and end-to-end testing with real role accounts remain integration work. They must not be considered complete until their backend services and real workflows are implemented and verified.
 
 ## Technology
 
