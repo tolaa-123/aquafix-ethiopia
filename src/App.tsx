@@ -57,24 +57,72 @@ const dashboardConfig: Record<string, { title:string; subtitle:string; nav:strin
  supplier:{title:'Supplier',subtitle:'Manage your spare-parts catalogue, stock and customer requests.',nav:['Overview','Parts catalogue','Inventory','Quotations','Orders','Business profile'],metrics:[['Catalogue items','86','Listed parts'],['Low-stock items','9','Need attention'],['New quote requests','5','Awaiting response'],['Open orders','12','Order fulfilment']],rows:[['QR-1082','Hand pump seal kit','2 units','Today','New request'],['QR-1081','Riser main pipe','15 units','Yesterday','Preparing quote'],['PO-2041','Tap stand assembly','4 units','Dec 28','Processing'],['PO-2038','Pump handle','10 units','Dec 27','Ready']],actions:['Add catalogue item','Update stock','Create quotation']},
  community:{title:'Community / WASHCO',subtitle:'Report water problems and follow the service response in your community.',nav:['My overview','My water points','Report a breakdown','My service requests','Maintenance history','Community profile'],metrics:[['My water points','4','Registered in your community'],['Open requests','2','Being followed up'],['Under repair','1','Technician assigned'],['Resolved requests','8','Service history']],rows:[['AF-2048','Dembi hand pump','No water output','Dec 29','Under review'],['AF-2031','Dembi water point 2','Broken tap','Dec 26','Technician assigned'],['AF-2014','School water point','Leakage','Dec 18','Resolved'],['AF-1998','Health post point','Low pressure','Dec 10','Resolved']],actions:['Report a breakdown','Register water point','Contact service team']}
 };
-type AdminUserRecord={id:string;name:string;email:string;phone:string;role:string;organization:string;woreda:string;status:'Active'|'Pending'|'Suspended';joined:string};
-const previewUsers:AdminUserRecord[]=[
-{id:'USR-1001',name:'Abebe Kebede',email:'abebe@example.com',phone:'+251 911 000 101',role:'Community / WASHCO',organization:'Dembi WASHCO',woreda:'Gursum',status:'Active',joined:'Dec 12, 2026'},
-{id:'USR-1002',name:'Hana Tesfaye',email:'hana@example.com',phone:'+251 922 000 202',role:'Community / WASHCO',organization:'Biftu WASHCO',woreda:'Babile',status:'Pending',joined:'Dec 18, 2026'},
-{id:'USR-1003',name:'Dawit Bekele',email:'dawit@example.com',phone:'+251 933 000 303',role:'Technician',organization:'Gursum Water Office',woreda:'Gursum',status:'Active',joined:'Nov 29, 2026'},
-{id:'USR-1004',name:'Sara Mohammed',email:'sara@example.com',phone:'+251 944 000 404',role:'Supervisor',organization:'Babile Woreda Water Office',woreda:'Babile',status:'Active',joined:'Nov 20, 2026'},
-{id:'USR-1005',name:'Mekonnen Ali',email:'mekonnen@example.com',phone:'+251 955 000 505',role:'Supplier',organization:'Mekonnen Water Parts',woreda:'Harar',status:'Suspended',joined:'Oct 08, 2026'}];
+type AdminUserRecord={id:number;name:string;email:string|null;phone:string|null;role:string;is_active:boolean;email_verified_at:string|null;phone_verified_at:string|null;created_at:string};
+const roleLabels:Record<string,string>={administrator:'Administrator',supervisor:'Supervisor / Woreda Officer',technician:'Technician',supplier:'Supplier',community:'Community / WASHCO'};
 function AdminUserManagement(){
- const [search,setSearch]=useState('');const [roleFilter,setRoleFilter]=useState('All roles');const [statusFilter,setStatusFilter]=useState('All statuses');const [selected,setSelected]=useState<AdminUserRecord|null>(null);
- const users=previewUsers.filter(u=>(u.name+' '+u.email+' '+u.organization+' '+u.id).toLowerCase().includes(search.toLowerCase())&&(roleFilter==='All roles'||u.role===roleFilter)&&(statusFilter==='All statuses'||u.status===statusFilter));
- const roles=Array.from(new Set(previewUsers.map(u=>u.role)));
+ const token=sessionStorage.getItem('aquafix-token')||'';
+ const [records,setRecords]=useState<AdminUserRecord[]>([]);
+ const [search,setSearch]=useState('');
+ const [roleFilter,setRoleFilter]=useState('all');
+ const [statusFilter,setStatusFilter]=useState('all');
+ const [selected,setSelected]=useState<AdminUserRecord|null>(null);
+ const [loading,setLoading]=useState(true);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const [notice,setNotice]=useState('');
+ const [showInvite,setShowInvite]=useState(false);
+ const [invite,setInvite]=useState({name:'',email:'',phone:'',role:'technician'});
+ const [page,setPage]=useState(1);
+ const [lastPage,setLastPage]=useState(1);
+ async function loadUsers(nextPage=page){
+  setLoading(true);setError('');
+  try{
+   const params=new URLSearchParams({page:String(nextPage)});
+   if(search.trim())params.set('search',search.trim());
+   if(roleFilter!=='all')params.set('role',roleFilter);
+   if(statusFilter!=='all')params.set('status',statusFilter);
+   const response=await fetch(API+'/api/v1/admin/users?'+params.toString(),{headers:{Accept:'application/json',Authorization:'Bearer '+token}});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.message||'Unable to load accounts.');
+   const pageData=data.users;
+   setRecords(Array.isArray(pageData?.data)?pageData.data:[]);
+   setPage(pageData?.current_page||1);setLastPage(pageData?.last_page||1);
+  }catch(e){setError(e instanceof Error?e.message:'Unable to load accounts.');}
+  finally{setLoading(false);}
+ }
+ useEffect(()=>{void loadUsers(1)},[search,roleFilter,statusFilter]);
+ async function inviteUser(e:FormEvent){
+  e.preventDefault();setBusy(true);setError('');setNotice('');
+  try{
+   const response=await fetch(API+'/api/v1/admin/users',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name:invite.name,email:invite.email,phone:invite.phone||null,role:invite.role})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.message||Object.values(data.errors||{}).flat().join(' ')||'Invitation could not be created.');
+   setNotice(data.message||'Invitation created.');setShowInvite(false);setInvite({name:'',email:'',phone:'',role:'technician'});await loadUsers(1);
+  }catch(e){setError(e instanceof Error?e.message:'Invitation failed.');}
+  finally{setBusy(false);}
+ }
+ async function updateUser(user:AdminUserRecord,changes:Record<string,unknown>){
+  setBusy(true);setError('');setNotice('');
+  try{
+   const response=await fetch(API+'/api/v1/admin/users/'+user.id,{method:'PATCH',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(changes)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.message||Object.values(data.errors||{}).flat().join(' ')||'Account update failed.');
+   setNotice(data.message||'Account updated.');setSelected(null);await loadUsers(page);
+  }catch(e){setError(e instanceof Error?e.message:'Account update failed.');}
+  finally{setBusy(false);}
+ }
+ const status=(u:AdminUserRecord)=>u.is_active?'Active':(u.email_verified_at||u.phone_verified_at)?'Suspended':'Pending';
+ const total=records.length;
  return <section className="dashboard-panel admin-users-panel">
- <div className="admin-users-heading"><div><span className="section-kicker">PLATFORM ADMINISTRATION</span><h2>Registered accounts</h2><p>Review accounts and their current access status. Role changes will be added in the next step.</p></div><span className="admin-preview-tag"><ShieldCheck size={14}/> Preview data</span></div>
- <div className="admin-user-summary"><div><span>Total accounts</span><b>{previewUsers.length}</b></div><div><span>Active</span><b>{previewUsers.filter(u=>u.status==='Active').length}</b></div><div><span>Pending</span><b>{previewUsers.filter(u=>u.status==='Pending').length}</b></div><div><span>Suspended</span><b>{previewUsers.filter(u=>u.status==='Suspended').length}</b></div></div>
- <div className="admin-user-toolbar"><label className="dashboard-search"><SearchGlyph/><input aria-label="Search users" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, email, organization or ID..."/></label><select aria-label="Filter by role" value={roleFilter} onChange={e=>setRoleFilter(e.target.value)}><option>All roles</option>{roles.map(r=><option key={r}>{r}</option>)}</select><select aria-label="Filter by status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option>All statuses</option><option>Active</option><option>Pending</option><option>Suspended</option></select><button className="subtle-button" onClick={()=>{setSearch('');setRoleFilter('All roles');setStatusFilter('All statuses')}}>Reset</button></div>
- <div className="admin-user-table-wrap"><table className="admin-user-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>ORGANIZATION / AREA</th><th>STATUS</th><th>JOINED</th><th>ACTION</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td><b>{u.name}</b><small>{u.email}</small><small>{u.id}</small></td><td>{u.role}</td><td><b>{u.organization}</b><small>{u.woreda} Woreda</small></td><td><span className={'admin-user-status status-'+u.status.toLowerCase()}>{u.status}</span></td><td>{u.joined}</td><td><button className="admin-view-button" onClick={()=>setSelected(u)}>View details</button></td></tr>)}</tbody></table>{users.length===0&&<div className="admin-users-empty">No accounts match the selected search and filters.</div>}</div>
- {selected&&<div className="admin-user-detail"><div><span className="section-kicker">ACCOUNT DETAILS · {selected.id}</span><h3>{selected.name}</h3><p>{selected.email} · {selected.phone}</p></div><dl><div><dt>Current role</dt><dd>{selected.role}</dd></div><div><dt>Organization</dt><dd>{selected.organization}</dd></div><div><dt>Woreda</dt><dd>{selected.woreda}</dd></div><div><dt>Account status</dt><dd>{selected.status}</dd></div><div><dt>Registered</dt><dd>{selected.joined}</dd></div></dl><button className="subtle-button" onClick={()=>setSelected(null)}>Close details</button></div>}
- <p className="admin-users-footnote"><ShieldCheck size={14}/> These are illustrative preview records. No real account data is loaded or changed.</p></section>
+  <div className="admin-users-heading"><div><span className="section-kicker">PLATFORM ADMINISTRATION</span><h2>Registered accounts</h2><p>Live account records from the AquaFix PostgreSQL database. Role changes are enforced by the API.</p></div><button className="button-primary" onClick={()=>{setError('');setShowInvite(true)}}><PlusGlyph/> Invite user</button></div>
+  {error&&<div className="form-alert error" role="alert">{error}</div>}{notice&&<div className="form-alert success" role="status">{notice}</div>}
+  <div className="admin-user-summary"><div><span>Loaded accounts</span><b>{total}</b></div><div><span>Active</span><b>{records.filter(u=>status(u)==='Active').length}</b></div><div><span>Pending</span><b>{records.filter(u=>status(u)==='Pending').length}</b></div><div><span>Suspended</span><b>{records.filter(u=>status(u)==='Suspended').length}</b></div></div>
+  <div className="admin-user-toolbar"><label className="dashboard-search"><SearchGlyph/><input aria-label="Search users" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, email or phone..."/></label><select aria-label="Filter by role" value={roleFilter} onChange={e=>setRoleFilter(e.target.value)}><option value="all">All roles</option>{Object.entries(roleLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><select aria-label="Filter by status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="pending">Pending</option></select><button className="subtle-button" onClick={()=>{setSearch('');setRoleFilter('all');setStatusFilter('all')}}>Reset</button></div>
+  <div className="admin-user-table-wrap"><table className="admin-user-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>STATUS</th><th>JOINED</th><th>ACTION</th></tr></thead><tbody>{records.map(u=><tr key={u.id}><td><b>{u.name}</b><small>{u.email||'No email'}</small><small>{u.phone||'No phone'}</small></td><td>{roleLabels[u.role]||u.role}</td><td><span className={'admin-user-status status-'+status(u).toLowerCase()}>{status(u)}</span></td><td>{new Date(u.created_at).toLocaleDateString()}</td><td><button className="admin-view-button" onClick={()=>setSelected(u)}>Manage</button></td></tr>)}</tbody></table>{loading&&<div className="admin-users-empty">Loading live accounts…</div>}{!loading&&records.length===0&&<div className="admin-users-empty">No accounts found.</div>}</div>
+  <div className="table-footer"><span>Page {page} of {lastPage}</span><div><button disabled={page<=1||loading} onClick={()=>loadUsers(page-1)}>Previous</button><b>{page}</b><button disabled={page>=lastPage||loading} onClick={()=>loadUsers(page+1)}>Next</button></div></div>
+  {selected&&<div className="admin-user-detail"><div><span className="section-kicker">ACCOUNT DETAILS · {selected.id}</span><h3>{selected.name}</h3><p>{selected.email||'No email'} · {selected.phone||'No phone'}</p></div><dl><div><dt>Current role</dt><dd>{roleLabels[selected.role]||selected.role}</dd></div><div><dt>Account status</dt><dd>{status(selected)}</dd></div><div><dt>Registered</dt><dd>{new Date(selected.created_at).toLocaleString()}</dd></div></dl><label className="field-label">Change role<select value={selected.role} disabled={busy} onChange={e=>void updateUser(selected,{role:e.target.value})}>{Object.entries(roleLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label><div className="modal-actions"><button className="subtle-button" onClick={()=>setSelected(null)}>Close</button>{selected.is_active?<button className="subtle-button" disabled={busy} onClick={()=>void updateUser(selected,{is_active:false})}>Suspend account</button>:<button className="button-primary" disabled={busy||!(selected.email_verified_at||selected.phone_verified_at)} onClick={()=>void updateUser(selected,{is_active:true})}>Activate account</button>}</div><p className="admin-users-footnote">The API prevents self-demotion and protects the last active administrator. Only verified accounts can be activated.</p></div>}
+  {showInvite&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowInvite(false)}}><form className="dashboard-modal" onSubmit={inviteUser}><button type="button" className="modal-close" onClick={()=>setShowInvite(false)}><X size={18}/></button><span className="section-kicker">ADMINISTRATOR ACTION</span><h2>Invite a workspace user</h2><p>An invitation is created in the database. The user must verify their email and set a password before signing in.</p><label>Full name<input required maxLength={120} value={invite.name} onChange={e=>setInvite({...invite,name:e.target.value})}/></label><label>Email address<input required type="email" value={invite.email} onChange={e=>setInvite({...invite,email:e.target.value})}/></label><label>Phone number (optional)<input value={invite.phone} onChange={e=>setInvite({...invite,phone:e.target.value})}/></label><label>Assigned role<select value={invite.role} onChange={e=>setInvite({...invite,role:e.target.value})}>{Object.entries(roleLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label><div className="modal-actions"><button type="button" className="subtle-button" onClick={()=>setShowInvite(false)}>Cancel</button><button type="submit" className="button-primary" disabled={busy}>{busy?'Sending…':'Create invitation'}</button></div></form></div>}
+ </section>
 }
 
 function DashboardShell(){
