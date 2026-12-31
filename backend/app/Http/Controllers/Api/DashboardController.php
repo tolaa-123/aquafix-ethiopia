@@ -245,8 +245,8 @@ class DashboardController extends Controller
 
         if (array_key_exists('organization_id', $data) && $data['organization_id'] !== null) {
             $organization = \App\Models\Organization::findOrFail($data['organization_id']);
-            if (($data['role'] ?? $user->role) !== 'supervisor' || $organization->type !== 'woreda_office' || !$organization->is_active || !$organization->woreda) {
-                throw ValidationException::withMessages(['organization_id' => 'Assign an active Woreda Office only to a supervisor account.']);
+            if (!in_array(($data['role'] ?? $user->role), ['supervisor', 'technician'], true) || $organization->type !== 'woreda_office' || !$organization->is_active || !$organization->woreda) {
+                throw ValidationException::withMessages(['organization_id' => 'Assign an active Woreda Office only to a supervisor or technician account.']);
             }
         }
 
