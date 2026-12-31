@@ -148,4 +148,68 @@ class RegistrationAndAdminUsersTest extends TestCase
             ->assertJsonPath('recent_reports', []);
     }
 
+    public function test_supplier_can_manage_own_spare_parts_inventory(): void
+    {
+        $supplier = User::create([
+            'name' => 'Supplier One',
+            'email' => 'supplier-one@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'supplier',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        Sanctum::actingAs($supplier);
+
+        $this->postJson('/api/v1/spare-parts', [
+            'sku' => 'PUMP-SEAL-01',
+            'name' => 'Pump seal kit',
+            'category' => 'pump',
+            'unit' => 'kit',
+            'stock_quantity' => 12,
+            'reorder_level' => 3,
+            'unit_price' => 450,
+            'currency' => 'ETB',
+        ])->assertCreated()->assertJsonPath('spare_part.sku', 'PUMP-SEAL-01');
+
+        $this->getJson('/api/v1/spare-parts')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Pump seal kit');
+    }
+
+    public function test_supplier_inventory_is_not_visible_to_another_supplier(): void
+    {
+        $owner = User::create([
+            'name' => 'Owner Supplier',
+            'email' => 'owner-supplier@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'supplier',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $other = User::create([
+            'name' => 'Other Supplier',
+            'email' => 'other-supplier@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'supplier',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        SparePart::create([
+            'supplier_id' => $owner->id,
+            'sku' => 'OWNER-001',
+            'name' => 'Owner part',
+            'category' => 'pump',
+            'unit' => 'piece',
+            'stock_quantity' => 2,
+            'reorder_level' => 1,
+            'unit_price' => 100,
+            'currency' => 'ETB',
+            'is_active' => true,
+        ]);
+        Sanctum::actingAs($other);
+        $this->getJson('/api/v1/spare-parts')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+    }
+
 }
