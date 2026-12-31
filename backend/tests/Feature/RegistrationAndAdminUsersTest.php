@@ -296,4 +296,42 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertOk()->assertJsonPath('is_available', false);
     }
 
+
+    public function test_administrator_reports_endpoint_returns_analytics_and_export_rows(): void
+    {
+        $admin = User::create([
+            'name' => 'Reports Admin',
+            'email' => 'reports-admin@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'administrator',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/v1/admin/reports?from=2026-01-01&to=2026-12-31')
+            ->assertOk()
+            ->assertJsonPath('summary.total_reports', 0)
+            ->assertJsonPath('summary.open_reports', 0)
+            ->assertJsonPath('summary.resolved_reports', 0)
+            ->assertJsonPath('recent_reports', []);
+    }
+
+    public function test_non_administrator_cannot_access_administrator_reports(): void
+    {
+        $community = User::create([
+            'name' => 'Community Member',
+            'email' => 'reports-community@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'community',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        Sanctum::actingAs($community);
+
+        $this->getJson('/api/v1/admin/reports')->assertForbidden();
+    }
+
 }
