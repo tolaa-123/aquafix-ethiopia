@@ -95,7 +95,7 @@ function AdminUserManagement(){
   finally{setLoading(false);}
  }
  useEffect(()=>{void loadUsers(1)},[search,roleFilter,statusFilter]);
- useEffect(()=>{if(!API){setOrganizations([]);return}fetch(API+'/api/v1/admin/organizations',{headers:{Accept:'application/json',Authorization:'Bearer '+token}}).then(r=>r.json()).then(d=>setOrganizations((d.data||[]).filter((x:any)=>x.is_active&&x.type==='woreda_office'))).catch(()=>setOrganizations([]))},[]);
+ useEffect(()=>{let cancelled=false;if(!API){setOrganizations([]);return()=>{cancelled=true}}const loadOrganizations=async()=>{const all:any[]=[];let pageNumber=1,lastPage=1;do{const response=await fetch(API+'/api/v1/admin/organizations?page='+pageNumber,{headers:{Accept:'application/json',Authorization:'Bearer '+token}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||'Unable to load organizations.');all.push(...(Array.isArray(data.data)?data.data:[]));lastPage=data.last_page||1;pageNumber+=1}while(pageNumber<=lastPage&&pageNumber<=200);if(!cancelled)setOrganizations(all.filter(x=>x.is_active&&x.type==='woreda_office'))};void loadOrganizations().catch(()=>{if(!cancelled)setOrganizations([])});return()=>{cancelled=true}},[]);
  async function inviteUser(e:FormEvent){
   e.preventDefault();setBusy(true);setError('');setNotice('');
   try{
