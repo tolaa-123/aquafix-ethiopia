@@ -10,7 +10,7 @@ class WaterPointController extends Controller {
   if($r->user()->role==='supervisor'){
    $organization=$r->user()->organization;
    if(!$organization||!$organization->is_active||!$organization->woreda)$q->whereRaw('1 = 0');
-   else $q->where('woreda',$organization->woreda);
+   else $q->where('woreda',$organization->woreda)->when($organization->region,fn($point)=>$point->where('region',$organization->region))->when($organization->zone,fn($point)=>$point->where('zone',$organization->zone));
   }
   if($r->user()->role==='community')$q->where('created_by',$r->user()->id);
   return response()->json($q->paginate(20));
@@ -20,7 +20,7 @@ class WaterPointController extends Controller {
   $d=$r->validate(['name'=>['required','string','max:160'],'region'=>['required','string','max:100'],'zone'=>['nullable','string','max:100'],'woreda'=>['required','string','max:100'],'kebele'=>['nullable','string','max:100'],'scheme_type'=>['required','in:hand_pump,solar_pump,gravity,deep_well,other'],'latitude'=>['nullable','numeric','between:-90,90'],'longitude'=>['nullable','numeric','between:-180,180']]);
   if($r->user()->role==='supervisor'){
    $organization=$r->user()->organization;
-   abort_unless($organization&&$organization->is_active&&$organization->woreda===$d['woreda'],403);
+   abort_unless($organization&&$organization->is_active&&$organization->woreda===$d['woreda']&&(!$organization->region||$organization->region===$d['region'])&&(!$organization->zone||$organization->zone===($d['zone']??null)),403);
   }
   $point=WaterPoint::create($d+['public_id'=>'AFW-'.Str::upper(Str::random(8)),'created_by'=>$r->user()->id]);
   return response()->json(['water_point'=>$point],201);
