@@ -213,4 +213,44 @@ class RegistrationAndAdminUsersTest extends TestCase
             ->assertJsonCount(0, 'data');
     }
 
+    public function test_technician_can_request_parts_and_supplier_can_quote(): void
+    {
+        $technician = User::create([
+            'name' => 'Field Technician',
+            'email' => 'field-tech@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'technician',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $supplier = User::create([
+            'name' => 'Parts Supplier',
+            'email' => 'parts-supplier@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'supplier',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        Sanctum::actingAs($technician);
+        $created = $this->postJson('/api/v1/parts-requests', [
+            'part_name' => 'Pump seal kit',
+            'quantity' => 2,
+            'notes' => 'Required for assigned repair.',
+        ])->assertCreated()->assertJsonPath('parts_request.status', 'pending');
+
+        $requestId = $created->json('parts_request.id');
+        Sanctum::actingAs($supplier);
+        $this->patchJson('/api/v1/parts-requests/' . $requestId, [
+            'status' => 'quoted',
+            'quoted_price' => 850,
+            'supplier_notes' => 'Available in stock.',
+        ])->assertOk()->assertJsonPath('parts_request.status', 'quoted');
+
+        Sanctum::actingAs($technician);
+        $this->patchJson('/api/v1/parts-requests/' . $requestId, [
+            'status' => 'approved',
+        ])->assertOk()->assertJsonPath('parts_request.status', 'approved');
+    }
+
 }
