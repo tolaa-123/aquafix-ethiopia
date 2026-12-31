@@ -364,6 +364,14 @@ class RegistrationAndAdminUsersTest extends TestCase
             'is_active' => true,
             'email_verified_at' => now(),
         ]);
+        $otherTechnician = User::create([
+            'name' => 'Unassigned Technician',
+            'email' => 'unassigned-technician@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'technician',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
         $organization = Organization::create([
             'name' => 'Gursum Woreda Water Office',
             'type' => 'woreda_office',
@@ -431,6 +439,9 @@ class RegistrationAndAdminUsersTest extends TestCase
         ]);
 
         Sanctum::actingAs($supervisor);
+        $this->getJson('/api/v1/team/directory?role=technician')
+            ->assertOk()
+            ->assertJsonCount(1, 'users.data');
         $this->getJson('/api/v1/water-points')
             ->assertOk()
             ->assertJsonCount(1, 'data')
