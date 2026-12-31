@@ -170,7 +170,6 @@ const phrases: Record<string, [string,string]> = {
 'Enter your invited email address and the six-digit verification code.':['የተጋበዙበትን ኢሜይል አድራሻና የስድስት አሃዝ ማረጋገጫ ኮድ ያስገቡ።','Teessoo imeelii affeerraa fi koodii mirkaneessaa lakkoofsa ja’a galchaa.'],
 'Invited email address':['የግብዣ ኢሜይል አድራሻ','Teessoo imeelii affeerraa'],
 'Verify invitation':['ግብዣውን ያረጋግጡ','Affeerraa mirkaneessaa'],
-'Resend verification code':['የማረጋገጫ ኮዱን እንደገና ይላኩ','Koodii mirkaneessaa irra deebi’anii ergaa'],
 'Email verified. Check your inbox for the secure password setup link.':['ኢሜይሉ ተረጋግጧል። የይለፍ ቃል ለማዘጋጀት የደህንነት ሊንኩን በኢሜይልዎ ይመልከቱ።','Imeeliin mirkanaa’eera. Liinkii nageenyaa jecha icciitii qopheessuuf sanduuqa imeelii keessan ilaalaa.'],
 'The invitee receives a verification code, then a secure password setup link after verification. Email delivery requires the server email provider to be configured.':['Nama affeerameef koodiin mirkaneessaa ergamee, erga mirkanaa’ee booda liinkiin jecha icciitii qopheessuuf ni ergama. Ergaan imeelii akka darbuuf tajaajilli imeelii serverii qophaa’uu qaba.','Namni affeerame koodii mirkaneessaa argata; erga mirkanaa’ee booda liinkiin jecha icciitii qopheessuuf ergama. Ergaan imeelii akka darbuuf tajaajilli imeelii serverii qophaa’uu qaba.']
 }
