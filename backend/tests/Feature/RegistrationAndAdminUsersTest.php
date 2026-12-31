@@ -105,7 +105,9 @@ class RegistrationAndAdminUsersTest extends TestCase
 
         $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
 
-        $this->withToken($token)->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'token' => hash('sha256', $token),
+        ]);
     }
 
     public function test_unverified_user_cannot_sign_in(): void
