@@ -269,4 +269,24 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function profile(Request $request)
+    {
+        $user = $request->user();
+        return response()->json(['profile' => $user->only(['id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at'])]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:25', 'unique:users,phone,' . $user->id],
+        ]);
+        $user->fill($data)->save();
+        return response()->json([
+            'message' => 'Profile updated.',
+            'profile' => $user->fresh()->only(['id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at']),
+        ]);
+    }
+
 }
