@@ -246,7 +246,7 @@ class DashboardController extends Controller
             'users' => User::query()
                 ->where('role', $role)
                 ->where('is_active', true)
-                ->select('id', 'name', 'email', 'phone', 'role', 'created_at')
+                ->select('id', 'name', 'email', 'phone', 'role', 'is_available', 'created_at')
                 ->orderBy('name')
                 ->paginate(25),
         ]);
