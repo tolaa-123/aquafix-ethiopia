@@ -153,7 +153,10 @@ const phrases: Record<string, [string,string]> = {
 'Update your contact details. Account role and email address are controlled by verification and administrator policy.':['የመገናኛ ዝርዝሮችዎን ያዘምኑ። የመለያ ሚናና ኢሜይል በማረጋገጫና በአስተዳዳሪ ፖሊሲ ይቆጣጠራሉ።','Odeeffannoo qunnamtii keessan haaromsaa. Gaheen herregaa fi imeeliin mirkaneessaa fi imaammata bulchaan to’atamu.'],
 
 'You are offline. The AquaFix app shell is available, but live records and saving require an internet connection.':['ከኢንተርኔት ጋር አልተገናኙም። የAquaFix መተግበሪያ መሠረታዊ ገጽ ይገኛል፤ የቀጥታ መዝገቦችን ለማየትና ለማስቀመጥ ኢንተርኔት ያስፈልጋል።','Interneetii irraa citeera. Fuulli bu’uuraa AquaFix ni jira; galmeewwan kallattii ilaaluuf fi kuusuuf interneetii barbaachisa.'],
-'Offline application shell':['የኦፍላይን መተግበሪያ መሠረት','Bu’uura appii offline']
+'Offline application shell':['የኦፍላይን መተግበሪያ መሠረት','Bu’uura appii offline'],
+'Community / WASHCO members can register directly. Woreda officers, technicians, suppliers and partner users receive accounts and roles from an authorized AquaFix administrator.':['የማህበረሰብ / WASHCO አባላት በቀጥታ መመዝገብ ይችላሉ። የወረዳ ባለሙያዎች፣ ቴክኒሻኖች፣ አቅራቢዎችና አጋሮች መለያና ሚና ከተፈቀደለት የAquaFix አስተዳዳሪ ያገኛሉ።','Miseenson Hawaasaa / WASHCO kallattiin galmaa’uu danda’u. Hojjettoonni waajjira bishaanii, teeknishaanonni, dhiyeessitoonni fi michoonni herregaa fi gahee isaanii bulchaa AquaFix hayyamame irraa argatu.'],
+'Sign in to technician workspace':['ወደ የቴክኒሻን የሥራ ቦታ ይግቡ','Iddoo hojii teeknishaanii seenaa'],
+'Sign in to supplier workspace':['ወደ የአቅራቢ የሥራ ቦታ ይግቡ','Iddoo hojii dhiyeessaa seenaa']
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
