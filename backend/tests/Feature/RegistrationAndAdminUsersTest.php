@@ -477,6 +477,12 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertOk()
             ->assertJsonPath('report.status', 'in_progress')
             ->assertJsonPath('report.technician_diagnosis', 'Worn pump seal identified during inspection.');
+        $this->patchJson('/api/v1/breakdown-reports/' . $insideReport->id, [
+            'supervisor_notes' => 'Technician must not write supervisor-only notes.',
+        ])->assertForbidden();
+        $this->patchJson('/api/v1/breakdown-reports/' . $insideReport->id, [
+            'priority' => 'critical',
+        ])->assertForbidden();
         $this->getJson('/api/v1/water-points')->assertOk()->assertJsonCount(1, 'data');
         $this->getJson('/api/v1/water-points/' . $inside->id)->assertOk();
         $this->getJson('/api/v1/water-points/' . $outside->id)->assertForbidden();
