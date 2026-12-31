@@ -1,8 +1,8 @@
 <?php
-namespace App\\Http\\Controllers\\Api;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\SparePart;
-use Illuminate\\Http\\Request;
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;
+use App\Models\SparePart;
+use Illuminate\Http\Request;
 class SparePartController extends Controller {
  public function index(Request $r){
   $q=SparePart::query()->with('supplier:id,name')->where('is_active',true)->latest();
