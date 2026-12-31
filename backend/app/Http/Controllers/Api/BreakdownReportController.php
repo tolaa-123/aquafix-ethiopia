@@ -10,6 +10,11 @@ class BreakdownReportController extends Controller {
   $q=BreakdownReport::with(['waterPoint','reporter:id,name','technician:id,name'])->latest();
   if($r->user()->role==='community')$q->where('reported_by',$r->user()->id);
   if($r->user()->role==='technician')$q->where('assigned_to',$r->user()->id);
+  if($r->user()->role==='supervisor'){
+   $organization=$r->user()->organization;
+   if(!$organization||!$organization->is_active||!$organization->woreda)$q->whereRaw('1 = 0');
+   else $q->whereHas('waterPoint',fn($point)=>$point->where('woreda',$organization->woreda));
+  }
   if($r->user()->role==='supplier')abort(403);
   return response()->json($q->paginate(20));
  }
@@ -28,13 +33,19 @@ class BreakdownReportController extends Controller {
  public function update(Request $r,BreakdownReport $breakdownReport){
   $role=$r->user()->role;
   abort_unless(in_array($role,['administrator','supervisor'],true)||($role==='technician'&&$breakdownReport->assigned_to===$r->user()->id),403);
+  if($role==='supervisor')$this->authorizeSupervisorScope($r,$breakdownReport);
   $d=$r->validate(['status'=>['sometimes','in:under_review,assigned,in_progress,resolved,rejected'],'priority'=>['sometimes','in:low,medium,high,critical'],'assigned_to'=>['sometimes','nullable','exists:users,id'],'supervisor_notes'=>['sometimes','nullable','string','max:3000']]);
   if(isset($d['assigned_to'])){$target=\App\Models\User::findOrFail($d['assigned_to']);abort_unless($target->role==='technician'&&$target->is_active,422,'Assignee must be an active technician.');if($role==='technician')abort(403);}
   $breakdownReport->update($d);
   return response()->json(['report'=>$breakdownReport->fresh()->load(['waterPoint','reporter:id,name','technician:id,name'])]);
  }
+ private function authorizeSupervisorScope(Request $r,BreakdownReport $report):void{
+  $organization=$r->user()->organization;
+  abort_unless($organization&&$organization->is_active&&$organization->woreda&&$report->waterPoint&&$report->waterPoint->woreda===$organization->woreda,403);
+ }
  private function authorizeView(Request $r,BreakdownReport $report):void{
-  $u=$r->user();if($u->role==='administrator'||$u->role==='supervisor')return;
+  $u=$r->user();if($u->role==='administrator')return;
+  if($u->role==='supervisor'){$this->authorizeSupervisorScope($r,$report);return;}
   if($u->role==='community'&&$report->reported_by===$u->id)return;
   if($u->role==='technician'&&$report->assigned_to===$u->id)return;
   abort(403);
