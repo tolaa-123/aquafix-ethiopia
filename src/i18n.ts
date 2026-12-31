@@ -373,7 +373,8 @@ const phrases: Record<string, [string,string]> = {
 "Shared water-point facilities":["የጋራ የውሃ ነጥብ ተቋማት","Dhaabbilee bakka bishaanii waliinii"],
 "Photographs are credited to their creators.":["ፎቶግራፎቹ ለፈጣሪዎቻቸው እውቅና ተሰጥቷቸዋል።","Suuraaleen abbootii kalaqaa isaanii ni galateeffatu."],
 "← Back to website":["← ወደ ድረ-ገጹ ተመለስ","← Gara marsariitii deebi’i"],
-"AquaFix API is not configured. Live data and saving are unavailable until the API URL is configured.":"የAquaFix API አልተዋቀረም። የAPI አድራሻው እስኪዋቀር ድረስ ቀጥታ መረጃና ማስቀመጥ አይገኙም።","API’n AquaFix hin qophoofne. Hanga teessoon API qophaa’utti deetaan kallattii fi kuusaan hin danda’amu."
+"AquaFix API is not configured. Live data and saving are unavailable until the API URL is configured.":"የAquaFix API አልተዋቀረም። የAPI አድራሻው እስኪዋቀር ድረስ ቀጥታ መረጃና ማስቀመጥ አይገኙም።","API’n AquaFix hin qophoofne. Hanga teessoon API qophaa’utti deetaan kallattii fi kuusaan hin danda’amu.",
+"The frontend is ready for deployment. Live account and dashboard features require the API URL to be configured and the backend to be running.":"የፊት ገጽ መተግበሪያው ለማስተናገድ ዝግጁ ነው። የቀጥታ መለያና ዳሽቦርድ ባህሪያት እንዲሰሩ የAPI አድራሻ መዋቀርና የኋላ ክፍሉ መስራት አለበት።","Appiin fuulduraa deploy gochuuf qophaa’eera. Amaloonni herregaa fi daashboordii kallattii akka hojjetaniif teessoon API qophaa’uu fi backend hojjechuu qaba."
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
