@@ -39,6 +39,10 @@ class BreakdownReportController extends Controller {
   abort_unless(in_array($role,['administrator','supervisor'],true)||($role==='technician'&&$breakdownReport->assigned_to===$r->user()->id),403);
   if($role==='supervisor')$this->authorizeSupervisorScope($r,$breakdownReport);
   $d=$r->validate(['status'=>['sometimes','in:under_review,assigned,in_progress,resolved,rejected'],'priority'=>['sometimes','in:low,medium,high,critical'],'assigned_to'=>['sometimes','nullable','exists:users,id'],'supervisor_notes'=>['sometimes','nullable','string','max:3000']]);
+  if($role==='technician'&&isset($d['status'])&&!in_array($d['status'],['in_progress'],true))abort(403,'Technicians can update progress but cannot verify or close a repair.');
+  $nextAssignee=array_key_exists('assigned_to',$d)?$d['assigned_to']:$breakdownReport->assigned_to;
+  $nextStatus=$d['status']??$breakdownReport->status;
+  if(in_array($nextStatus,['assigned','in_progress'],true))abort_unless($nextAssignee,422,'Assign an active technician before marking a repair assigned or in progress.');
   if(isset($d['assigned_to'])){$target=\App\Models\User::findOrFail($d['assigned_to']);abort_unless($target->role==='technician'&&$target->is_active,422,'Assignee must be an active technician.');if($role==='technician')abort(403);}
   $breakdownReport->update($d);
   return response()->json(['report'=>$breakdownReport->fresh()->load(['waterPoint','reporter:id,name','technician:id,name'])]);
