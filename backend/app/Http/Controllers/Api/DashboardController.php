@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\WaterPoint;
 use App\Models\BreakdownReport;
+use App\Models\SparePart;
 use App\Services\ContactVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,20 +17,59 @@ class DashboardController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
-
+        $reports = BreakdownReport::query();
+        $points = WaterPoint::query();
+        if ($user->role === 'community') {
+            $reports->where('reported_by', $user->id);
+            $points->where('created_by', $user->id);
+        } elseif ($user->role === 'technician') {
+            $reports->where('assigned_to', $user->id);
+        }
+        $recentReports = (clone $reports)->with('waterPoint:id,name,woreda')->latest()->limit(8)->get()
+            ->map(fn (BreakdownReport $report) => [
+                'id' => $report->id, 'code' => $report->report_code,
+                'water_point' => $report->waterPoint?->name, 'woreda' => $report->waterPoint?->woreda,
+                'issue_type' => $report->issue_type, 'priority' => $report->priority,
+                'status' => $report->status, 'created_at' => $report->created_at,
+            ]);
+        if ($user->role === 'supplier') {
+            $parts = SparePart::query()->where('supplier_id', $user->id);
+            $metrics = [
+                ['Catalogue items', (clone $parts)->count(), 'Your published spare parts'],
+                ['Low-stock items', (clone $parts)->whereColumn('stock_quantity', '<=', 'reorder_level')->count(), 'Items at or below reorder level'],
+                ['Units in stock', (clone $parts)->sum('stock_quantity'), 'Total units across your catalogue'],
+                ['Active listings', (clone $parts)->where('is_active', true)->count(), 'Visible catalogue listings'],
+            ];
+        } elseif ($user->role === 'technician') {
+            $metrics = [
+                ['Assigned repairs', (clone $reports)->whereIn('status', ['assigned', 'in_progress'])->count(), 'Jobs assigned to your account'],
+                ['Awaiting start', (clone $reports)->where('status', 'assigned')->count(), 'Assignments not yet started'],
+                ['In progress', (clone $reports)->where('status', 'in_progress')->count(), 'Repairs currently underway'],
+                ['Resolved', (clone $reports)->where('status', 'resolved')->count(), 'Your resolved repair reports'],
+            ];
+        } elseif ($user->role === 'community') {
+            $metrics = [
+                ['My water points', (clone $points)->count(), 'Water points registered by you'],
+                ['Open requests', (clone $reports)->whereNotIn('status', ['resolved', 'rejected'])->count(), 'Reports awaiting completion'],
+                ['Under repair', (clone $reports)->where('status', 'in_progress')->count(), 'Repairs currently underway'],
+                ['Resolved requests', (clone $reports)->where('status', 'resolved')->count(), 'Completed service reports'],
+            ];
+        } else {
+            $metrics = [
+                ['Reports to review', (clone $reports)->whereIn('status', ['submitted', 'under_review'])->count(), 'Reports awaiting validation'],
+                ['Open work orders', (clone $reports)->whereIn('status', ['assigned', 'in_progress'])->count(), 'Repairs assigned or underway'],
+                ['Technicians available', User::where('role', 'technician')->where('is_active', true)->count(), 'Active technician accounts'],
+                ['Resolved reports', (clone $reports)->where('status', 'resolved')->count(), 'Reports marked resolved'],
+            ];
+        }
         return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'role' => $user->role,
-            ],
+            'user' => ['id' => $user->id, 'name' => $user->name, 'role' => $user->role],
             'workspace' => match ($user->role) {
-                'administrator' => 'Platform administration',
-                'supervisor' => 'Operations supervision',
-                'technician' => 'My repair assignments',
-                'supplier' => 'Spare-parts workspace',
+                'administrator' => 'Platform administration', 'supervisor' => 'Operations supervision',
+                'technician' => 'My repair assignments', 'supplier' => 'Spare-parts workspace',
                 default => 'Community water services',
             },
+            'metrics' => $metrics, 'recent_reports' => $recentReports,
         ]);
     }
 
