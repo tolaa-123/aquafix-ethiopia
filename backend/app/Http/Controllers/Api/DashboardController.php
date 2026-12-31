@@ -301,10 +301,7 @@ class DashboardController extends Controller
                     if (!$organization || !$organization->is_active || !$organization->woreda) {
                         $query->whereRaw('1 = 0');
                     } elseif ($role === 'technician') {
-                        $query->where(function ($builder) use ($organization) {
-                            $builder->where('organization_id', $organization->id)
-                                ->orWhereHas('assignedReports.waterPoint', fn ($points) => $points->where('woreda', $organization->woreda));
-                        });
+                        $query->where('organization_id', $organization->id);
                     }
                 })
                 ->select('id', 'name', 'email', 'phone', 'role', 'organization_id', 'is_available', 'created_at')
