@@ -38,8 +38,16 @@ class BreakdownReportController extends Controller {
   $role=$r->user()->role;
   abort_unless(in_array($role,['administrator','supervisor'],true)||($role==='technician'&&$breakdownReport->assigned_to===$r->user()->id),403);
   if($role==='supervisor')$this->authorizeSupervisorScope($r,$breakdownReport);
-  $d=$r->validate(['status'=>['sometimes','in:under_review,assigned,in_progress,resolved,rejected'],'priority'=>['sometimes','in:low,medium,high,critical'],'assigned_to'=>['sometimes','nullable','exists:users,id'],'supervisor_notes'=>['sometimes','nullable','string','max:3000']]);
+  $d=$r->validate(['status'=>['sometimes','in:under_review,assigned,in_progress,resolved,rejected'],'priority'=>['sometimes','in:low,medium,high,critical'],'assigned_to'=>['sometimes','nullable','exists:users,id'],'supervisor_notes'=>['sometimes','nullable','string','max:3000'],'technician_diagnosis'=>['sometimes','nullable','string','max:5000'],'repair_actions'=>['sometimes','nullable','string','max:5000'],'parts_used'=>['sometimes','nullable','string','max:3000'],'technician_notes'=>['sometimes','nullable','string','max:3000']]);
   if($role==='technician'&&isset($d['status'])&&!in_array($d['status'],['in_progress'],true))abort(403,'Technicians can update progress but cannot verify or close a repair.');
+  $inspectionFields=['technician_diagnosis','repair_actions','parts_used','technician_notes'];
+  $hasInspectionData=count(array_intersect(array_keys($d),$inspectionFields))>0;
+  if($role==='technician'&&$hasInspectionData){
+   abort_unless(in_array($breakdownReport->status,['assigned','in_progress'],true),422,'Inspection details can only be recorded for an active assignment.');
+   $d['inspected_at']=now();
+   if(!isset($d['status']))$d['status']='in_progress';
+  }
+
   $nextAssignee=array_key_exists('assigned_to',$d)?$d['assigned_to']:$breakdownReport->assigned_to;
   $nextStatus=$d['status']??$breakdownReport->status;
   if(in_array($nextStatus,['assigned','in_progress'],true))abort_unless($nextAssignee,422,'Assign an active technician before marking a repair assigned or in progress.');
