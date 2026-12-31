@@ -334,4 +334,108 @@ class RegistrationAndAdminUsersTest extends TestCase
         $this->getJson('/api/v1/admin/reports')->assertForbidden();
     }
 
+
+    public function test_supervisor_is_scoped_to_assigned_woreda_and_technicians_can_be_assigned_to_offices(): void
+    {
+        $admin = User::create([
+            'name' => 'Scope Admin',
+            'email' => 'scope-admin@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'administrator',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $supervisor = User::create([
+            'name' => 'Gursum Supervisor',
+            'email' => 'gursum-supervisor@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'supervisor',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $technician = User::create([
+            'name' => 'Gursum Technician',
+            'email' => 'gursum-technician@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'technician',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $organization = Organization::create([
+            'name' => 'Gursum Woreda Water Office',
+            'type' => 'woreda_office',
+            'region' => 'Oromia',
+            'zone' => 'East Hararghe',
+            'woreda' => 'Gursum',
+            'is_active' => true,
+            'created_by' => $admin->id,
+        ]);
+
+        Sanctum::actingAs($admin);
+        $this->patchJson('/api/v1/admin/users/' . $supervisor->id, [
+            'organization_id' => $organization->id,
+        ])->assertUnprocessable();
+        $this->patchJson('/api/v1/admin/users/' . $technician->id, [
+            'organization_id' => $organization->id,
+        ])->assertOk()->assertJsonPath('user.organization_id', $organization->id);
+        $this->patchJson('/api/v1/admin/users/' . $supervisor->id, [
+            'organization_id' => $organization->id,
+        ])->assertOk()->assertJsonPath('user.organization_id', $organization->id);
+
+        $inside = WaterPoint::create([
+            'public_id' => 'AFW-GURSUM1',
+            'name' => 'Gursum water point',
+            'region' => 'Oromia',
+            'zone' => 'East Hararghe',
+            'woreda' => 'Gursum',
+            'scheme_type' => 'hand_pump',
+            'created_by' => $admin->id,
+        ]);
+        $outside = WaterPoint::create([
+            'public_id' => 'AFW-KERSA001',
+            'name' => 'Kersa water point',
+            'region' => 'Oromia',
+            'zone' => 'East Hararghe',
+            'woreda' => 'Kersa',
+            'scheme_type' => 'hand_pump',
+            'created_by' => $admin->id,
+        ]);
+        BreakdownReport::create([
+            'report_code' => 'AFR-GURSUM01',
+            'water_point_id' => $inside->id,
+            'reported_by' => $admin->id,
+            'issue_type' => 'pump_failure',
+            'description' => 'Pump is not working at the community water point.',
+            'priority' => 'high',
+            'status' => 'submitted',
+        ]);
+        $outsideReport = BreakdownReport::create([
+            'report_code' => 'AFR-KERSA001',
+            'water_point_id' => $outside->id,
+            'reported_by' => $admin->id,
+            'issue_type' => 'pump_failure',
+            'description' => 'Pump is not working at the community water point.',
+            'priority' => 'high',
+            'status' => 'submitted',
+        ]);
+
+        Sanctum::actingAs($supervisor);
+        $this->getJson('/api/v1/water-points')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.woreda', 'Gursum');
+        $this->getJson('/api/v1/breakdown-reports')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.water_point.woreda', 'Gursum');
+        $this->getJson('/api/v1/breakdown-reports/' . $outsideReport->id)->assertForbidden();
+        $this->postJson('/api/v1/water-points', [
+            'name' => 'Out of area',
+            'region' => 'Oromia',
+            'zone' => 'East Hararghe',
+            'woreda' => 'Kersa',
+            'scheme_type' => 'hand_pump',
+        ])->assertForbidden();
+    }
+
 }
