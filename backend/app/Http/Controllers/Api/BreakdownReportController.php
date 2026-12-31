@@ -40,6 +40,8 @@ class BreakdownReportController extends Controller {
   if($role==='supervisor')$this->authorizeSupervisorScope($r,$breakdownReport);
   $d=$r->validate(['status'=>['sometimes','in:under_review,assigned,in_progress,resolved,rejected'],'priority'=>['sometimes','in:low,medium,high,critical'],'assigned_to'=>['sometimes','nullable','exists:users,id'],'supervisor_notes'=>['sometimes','nullable','string','max:3000'],'technician_diagnosis'=>['sometimes','nullable','string','max:5000'],'repair_actions'=>['sometimes','nullable','string','max:5000'],'parts_used'=>['sometimes','nullable','string','max:3000'],'technician_notes'=>['sometimes','nullable','string','max:3000']]);
   if($role==='technician'&&isset($d['status'])&&!in_array($d['status'],['in_progress'],true))abort(403,'Technicians can update progress but cannot verify or close a repair.');
+  if($role==='technician')abort_if(count(array_diff(array_keys($d),['status','technician_diagnosis','repair_actions','parts_used','technician_notes']))>0,403,'Technicians may update repair progress and inspection details only.');
+  else abort_if(count(array_intersect(array_keys($d),['technician_diagnosis','repair_actions','parts_used','technician_notes']))>0,403,'Only the assigned technician can record inspection details.');
   $inspectionFields=['technician_diagnosis','repair_actions','parts_used','technician_notes'];
   $hasInspectionData=count(array_intersect(array_keys($d),$inspectionFields))>0;
   if($role==='technician'&&$hasInspectionData){
