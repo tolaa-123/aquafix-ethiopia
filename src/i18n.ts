@@ -398,7 +398,9 @@ const phrases: Record<string, [string,string]> = {
 "Requests visible to your supplier account":["በአቅራቢ መለያዎ ላይ የሚታዩ ጥያቄዎች","Gaaffilee herrega dhiyeessaa keessan irratti mul’atan"],
 "PART":["መለዋወጫ","KUTAA"],
 "Loading supplier requests…":["የአቅራቢ ጥያቄዎችን በመጫን ላይ…","Gaaffilee dhiyeessaa fe’aa jira…"],
-"No parts requests are available for your supplier account.":["ለአቅራቢ መለያዎ ምንም የመለዋወጫ ጥያቄ የለም።","Herrega dhiyeessaa keessaniif gaaffiin kutaalee hin jiru."]
+"No parts requests are available for your supplier account.":["ለአቅራቢ መለያዎ ምንም የመለዋወጫ ጥያቄ የለም።","Herrega dhiyeessaa keessaniif gaaffiin kutaalee hin jiru."],
+"Page":["ገጽ","Fuula"],
+"of":["ከ","kan"]
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
