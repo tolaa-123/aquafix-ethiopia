@@ -238,4 +238,18 @@ class DashboardController extends Controller
             ]),
         ]);
     }
+    public function teamDirectory(Request $request)
+    {
+        $role = (string) $request->query('role', 'technician');
+        abort_unless(in_array($role, ['technician', 'supplier'], true), 422);
+        return response()->json([
+            'users' => User::query()
+                ->where('role', $role)
+                ->where('is_active', true)
+                ->select('id', 'name', 'email', 'phone', 'role', 'created_at')
+                ->orderBy('name')
+                ->paginate(25),
+        ]);
+    }
+
 }
