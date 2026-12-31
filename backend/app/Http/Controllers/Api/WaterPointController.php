@@ -18,6 +18,10 @@ class WaterPointController extends Controller {
  public function store(Request $r){
   abort_if($r->user()->role==='supplier',403);
   $d=$r->validate(['name'=>['required','string','max:160'],'region'=>['required','string','max:100'],'zone'=>['nullable','string','max:100'],'woreda'=>['required','string','max:100'],'kebele'=>['nullable','string','max:100'],'scheme_type'=>['required','in:hand_pump,solar_pump,gravity,deep_well,other'],'latitude'=>['nullable','numeric','between:-90,90'],'longitude'=>['nullable','numeric','between:-180,180']]);
+  if($r->user()->role==='supervisor'){
+   $organization=$r->user()->organization;
+   abort_unless($organization&&$organization->is_active&&$organization->woreda===$d['woreda'],403);
+  }
   $point=WaterPoint::create($d+['public_id'=>'AFW-'.Str::upper(Str::random(8)),'created_by'=>$r->user()->id]);
   return response()->json(['water_point'=>$point],201);
  }
