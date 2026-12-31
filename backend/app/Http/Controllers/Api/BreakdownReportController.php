@@ -43,7 +43,7 @@ class BreakdownReportController extends Controller {
   $nextAssignee=array_key_exists('assigned_to',$d)?$d['assigned_to']:$breakdownReport->assigned_to;
   $nextStatus=$d['status']??$breakdownReport->status;
   if(in_array($nextStatus,['assigned','in_progress'],true))abort_unless($nextAssignee,422,'Assign an active technician before marking a repair assigned or in progress.');
-  if(isset($d['assigned_to'])){$target=\App\Models\User::findOrFail($d['assigned_to']);abort_unless($target->role==='technician'&&$target->is_active,422,'Assignee must be an active technician.');if($role==='technician')abort(403);}
+  if(isset($d['assigned_to'])){$target=\App\Models\User::findOrFail($d['assigned_to']);abort_unless($target->role==='technician'&&$target->is_active,422,'Assignee must be an active technician.');if($role==='technician')abort(403);if($role==='supervisor')abort_unless($target->organization_id===$r->user()->organization_id,403,'Technician must belong to your assigned organization.');}
   $breakdownReport->update($d);
   return response()->json(['report'=>$breakdownReport->fresh()->load(['waterPoint','reporter:id,name','technician:id,name'])]);
  }
