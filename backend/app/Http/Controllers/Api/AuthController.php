@@ -36,12 +36,13 @@ class AuthController extends Controller {
  }
  public function login(Request $request){
   $d=$request->validate(['identity'=>['required','string'],'password'=>['required','string']]);$field=filter_var($d['identity'],FILTER_VALIDATE_EMAIL)?'email':'phone';
-  if(!Auth::attempt([$field=>$d['identity'],'password'=>$d['password'],'is_active'=>true]))throw ValidationException::withMessages(['identity'=>'Credentials are invalid or account is not verified.']);
-  $request->session()->regenerate();$u=$request->user();
-  return response()->json(['user'=>$this->safeUser($u),'redirect'=>match($u->role){'administrator'=>'/dashboard/admin','supervisor'=>'/dashboard/supervisor','technician'=>'/dashboard/technician','supplier'=>'/dashboard/supplier',default=>'/dashboard/community'}]);
+  $u=User::query()->where($field,$d['identity'])->first();
+  if(!$u || !$u->is_active || !$u->hasVerifiedContact() || !Hash::check($d['password'],$u->password))throw ValidationException::withMessages(['identity'=>'Credentials are invalid or account is not verified.']);
+  $token=$u->createToken('aquafix-web')->plainTextToken;
+  return response()->json(['token'=>$token,'user'=>$this->safeUser($u),'redirect'=>match($u->role){'administrator'=>'/dashboard/admin','supervisor'=>'/dashboard/supervisor','technician'=>'/dashboard/technician','supplier'=>'/dashboard/supplier',default=>'/dashboard/community'}]);
  }
  public function me(Request $r){return response()->json(['user'=>$this->safeUser($r->user())]);}
- public function logout(Request $r){Auth::guard('web')->logout();$r->session()->invalidate();$r->session()->regenerateToken();return response()->json(['message'=>'Signed out.']);}
+ public function logout(Request $r){$r->user()->currentAccessToken()?->delete();return response()->json(['message'=>'Signed out.']);}
  public function forgotPassword(Request $r){
   $d=$r->validate(['identity'=>['required','string']]);
   $u=User::where('email',$d['identity'])->orWhere('phone',$d['identity'])->first();
