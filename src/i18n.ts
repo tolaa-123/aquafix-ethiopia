@@ -372,7 +372,8 @@ const phrases: Record<string, [string,string]> = {
 "Community-led water development":["በማህበረሰብ የሚመራ የውሃ ልማት","Misooma bishaanii hawaasaan durfamu"],
 "Shared water-point facilities":["የጋራ የውሃ ነጥብ ተቋማት","Dhaabbilee bakka bishaanii waliinii"],
 "Photographs are credited to their creators.":["ፎቶግራፎቹ ለፈጣሪዎቻቸው እውቅና ተሰጥቷቸዋል።","Suuraaleen abbootii kalaqaa isaanii ni galateeffatu."],
-"← Back to website":["← ወደ ድረ-ገጹ ተመለስ","← Gara marsariitii deebi’i"]
+"← Back to website":["← ወደ ድረ-ገጹ ተመለስ","← Gara marsariitii deebi’i"],
+"AquaFix API is not configured. Live data and saving are unavailable until the API URL is configured.":"የAquaFix API አልተዋቀረም። የAPI አድራሻው እስኪዋቀር ድረስ ቀጥታ መረጃና ማስቀመጥ አይገኙም።","API’n AquaFix hin qophoofne. Hanga teessoon API qophaa’utti deetaan kallattii fi kuusaan hin danda’amu."
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
