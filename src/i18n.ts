@@ -408,7 +408,11 @@ const phrases: Record<string, [string,string]> = {
 "approved":["ጸድቋል","Mirkanaa’eera"],
 "quoted":["የዋጋ ጥቆማ ቀርቧል","Tilmaamni gatii dhiyaateera"],
 "fulfilled":["ተሟልቷል","Guutameera"],
-"Awaiting supplier":["አቅራቢን በመጠባበቅ ላይ","Dhiyeessaa eegaa jira"]
+"Awaiting supplier":["አቅራቢን በመጠባበቅ ላይ","Dhiyeessaa eegaa jira"],
+"Active technicians":["ንቁ ቴክኒሻኖች","Teeknishaanota hojii irra jiran"],
+"Active suppliers":["ንቁ አቅራቢዎች","Dhiyeessitoota hojii irra jiran"],
+"No active technician accounts found.":["ምንም ንቁ የቴክኒሻን መለያ አልተገኘም።","Herregni teeknishaanii hojii irra jiru hin argamne."],
+"No active supplier accounts found.":["ምንም ንቁ የአቅራቢ መለያ አልተገኘም።","Herregni dhiyeessaa hojii irra jiru hin argamne."]
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
