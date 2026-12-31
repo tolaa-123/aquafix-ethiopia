@@ -469,6 +469,14 @@ class RegistrationAndAdminUsersTest extends TestCase
             'scheme_type' => 'hand_pump',
         ])->assertForbidden();
         Sanctum::actingAs($technician->fresh());
+        $this->patchJson('/api/v1/breakdown-reports/' . $insideReport->id, [
+            'technician_diagnosis' => 'Worn pump seal identified during inspection.',
+            'repair_actions' => 'Replace the worn seal and test pump operation.',
+            'parts_used' => 'One pump seal kit.',
+            'technician_notes' => 'Site inspected; repair is underway.',
+        ])->assertOk()
+            ->assertJsonPath('report.status', 'in_progress')
+            ->assertJsonPath('report.technician_diagnosis', 'Worn pump seal identified during inspection.');
         $this->getJson('/api/v1/water-points')->assertOk()->assertJsonCount(1, 'data');
         $this->getJson('/api/v1/water-points/' . $inside->id)->assertOk();
         $this->getJson('/api/v1/water-points/' . $outside->id)->assertForbidden();
