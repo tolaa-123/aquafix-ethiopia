@@ -381,7 +381,24 @@ const phrases: Record<string, [string,string]> = {
 "404 · PAGE NOT FOUND":["404 · ገጽ አልተገኘም","404 · FUULLI HIN ARGAMNE"],
 "Let's get you back on track.":["ወደ ትክክለኛው ገጽ እንመልስዎ።","Gara fuula sirrii haa deebisnu."],
 "The page you requested is not available.":["የጠየቁት ገጽ አይገኝም።","Fuulli isin gaafattan hin jiru."],
-"Go to AquaFix home":["ወደ AquaFix መነሻ ይሂዱ","Gara fuula jalqabaa AquaFix deemaa"]
+"Go to AquaFix home":["ወደ AquaFix መነሻ ይሂዱ","Gara fuula jalqabaa AquaFix deemaa"],
+"SUPPLIER OPERATIONS OVERVIEW":["የአቅራቢ ሥራዎች አጠቃላይ እይታ","ILAALCHA WALIIGALAA HOJII DHIYEESSAA"],
+"Supplier workspace":["የአቅራቢ የሥራ ቦታ","Iddoo hojii dhiyeessaa"],
+"Monitor your own catalogue, stock levels and parts requests.":["የራስዎን ካታሎግ፣ የክምችት መጠንና የመለዋወጫ ጥያቄዎች ይከታተሉ።","Tarree meeshaalee, sadarkaa kuusaa fi gaaffii kutaalee keessan hordofaa."],
+"Supplier account data":["የአቅራቢ መለያ መረጃ","Deetaa herrega dhiyeessaa"],
+"Your published spare parts":["ያቀረቧቸው መለዋወጫዎች","Kutaalee dhiyeessitan"],
+"Items at or below reorder level":["ከዳግም ማዘዣ ደረጃ በታች ወይም እኩል የሆኑ እቃዎች","Meeshaalee sadarkaa irra deebi’anii ajajuu gadi yookaan walqixa ta’an"],
+"Units in stock":["በክምችት ያሉ መጠኖች","Baay’ina kuusaa keessa jiru"],
+"Total units across your catalogue":["በካታሎግዎ ውስጥ ያሉ ጠቅላላ መጠኖች","Baay’ina waliigalaa tarree keessan keessa jiru"],
+"Quotation requests":["የዋጋ ጥቆማ ጥያቄዎች","Gaaffii tilmaama gatii"],
+"Requests awaiting your quotation":["የእርስዎን የዋጋ ጥቆማ የሚጠብቁ ጥያቄዎች","Gaaffilee tilmaama gatii keessan eegaa jiran"],
+"Approved orders":["የጸደቁ ትዕዛዞች","Ajajawwan mirkanaa’an"],
+"Orders awaiting fulfilment":["አቅርቦትን የሚጠብቁ ትዕዛዞች","Ajajawwan dhiyeessii eegaa jiran"],
+"Recent parts requests":["የቅርብ ጊዜ የመለዋወጫ ጥያቄዎች","Gaaffilee kutaalee dhiheenya"],
+"Requests visible to your supplier account":["በአቅራቢ መለያዎ ላይ የሚታዩ ጥያቄዎች","Gaaffilee herrega dhiyeessaa keessan irratti mul’atan"],
+"PART":["መለዋወጫ","KUTAA"],
+"Loading supplier requests…":["የአቅራቢ ጥያቄዎችን በመጫን ላይ…","Gaaffilee dhiyeessaa fe’aa jira…"],
+"No parts requests are available for your supplier account.":["ለአቅራቢ መለያዎ ምንም የመለዋወጫ ጥያቄ የለም።","Herrega dhiyeessaa keessaniif gaaffiin kutaalee hin jiru."]
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
