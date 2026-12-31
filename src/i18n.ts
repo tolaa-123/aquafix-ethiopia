@@ -400,7 +400,10 @@ const phrases: Record<string, [string,string]> = {
 "Loading supplier requests…":["የአቅራቢ ጥያቄዎችን በመጫን ላይ…","Gaaffilee dhiyeessaa fe’aa jira…"],
 "No parts requests are available for your supplier account.":["ለአቅራቢ መለያዎ ምንም የመለዋወጫ ጥያቄ የለም።","Herrega dhiyeessaa keessaniif gaaffiin kutaalee hin jiru."],
 "Page":["ገጽ","Fuula"],
-"of":["ከ","kan"]
+"of":["ከ","kan"],
+"Items on this page":["በዚህ ገጽ ላይ ያሉ እቃዎች","Meeshaalee fuula kana irratti jiran"],
+"Low stock on this page":["በዚህ ገጽ ላይ ዝቅተኛ ክምችት","Kuusaa xiqqaa fuula kana irratti"],
+"In stock on this page":["በዚህ ገጽ ላይ በክምችት ያሉ","Kuusaa keessa fuula kana irratti"]
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
