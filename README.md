@@ -20,6 +20,7 @@ It includes:
   - Community / WASHCO: water points, breakdown reporting, service requests, maintenance history and profile.
 - Search, filters, status workflows, loading/error/empty states and retry controls in the relevant modules.
 - Responsive dashboard navigation, keyboard focus styles and reduced-motion support.
+- Installable PWA shell with cached static assets and offline-aware dashboard access; live data mutations require a network connection and configured API.
 
 ## Account and role policy
 
