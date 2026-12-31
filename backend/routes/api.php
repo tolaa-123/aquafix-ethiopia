@@ -1,11 +1,13 @@
 <?php
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\WaterPointController;
 use App\Http\Controllers\Api\BreakdownReportController;
 Route::prefix('v1')->group(function(){
- Route::get('/health/database',function(){try{DB::select('select 1');return response()->json(['status'=>'ok','database'=>'connected','migrations_table'=>Schema::hasTable('migrations')]);}catch(\\Throwable $exception){report($exception);return response()->json(['status'=>'error','database'=>'unavailable'],503);}});
+ Route::get('/health/database',function(){try{DB::select('select 1');return response()->json(['status'=>'ok','database'=>'connected','migrations_table'=>Schema::hasTable('migrations')]);}catch(\Throwable $exception){report($exception);return response()->json(['status'=>'error','database'=>'unavailable'],503);}});
  Route::prefix('auth')->group(function(){
   Route::post('/register',[AuthController::class,'register'])->middleware('throttle:5,1');
   Route::post('/login',[AuthController::class,'login'])->middleware('throttle:10,1');
