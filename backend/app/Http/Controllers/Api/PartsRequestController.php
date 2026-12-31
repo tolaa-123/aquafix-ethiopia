@@ -25,8 +25,14 @@ class PartsRequestController extends Controller {
   $role=$r->user()->role;$d=[];
   if($role==='supplier'){
    abort_if($partsRequest->supplier_id!==null&&$partsRequest->supplier_id!==$r->user()->id,403);
-   $d=$r->validate(['status'=>['required','in:quoted,rejected'],'quoted_price'=>['required_if:status,quoted','nullable','numeric','min:0','max:9999999999'],'supplier_notes'=>['nullable','string','max:2000']]);
-   $d['supplier_id']=$r->user()->id;
+   $d=$r->validate(['status'=>['required','in:quoted,rejected,fulfilled'],'quoted_price'=>['required_if:status,quoted','nullable','numeric','min:0','max:9999999999'],'supplier_notes'=>['nullable','string','max:2000']]);
+   if($d['status']==='fulfilled'){
+    abort_unless($partsRequest->supplier_id===$r->user()->id&&$partsRequest->status==='approved',422,'Only an approved order assigned to your supplier account can be marked fulfilled.');
+    unset($d['quoted_price']);
+   }else{
+    abort_unless($partsRequest->status==='pending',422,'Only pending requests can receive a supplier quotation.');
+    $d['supplier_id']=$r->user()->id;
+   }
   }elseif($role==='technician'){
    abort_unless($partsRequest->requested_by===$r->user()->id,403);
    $d=$r->validate(['status'=>['required','in:approved,rejected']]);
