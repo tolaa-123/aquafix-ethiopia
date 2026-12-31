@@ -159,7 +159,8 @@ const phrases: Record<string, [string,string]> = {
 'Sign in to supplier workspace':['ወደ የአቅራቢ የሥራ ቦታ ይግቡ','Iddoo hojii dhiyeessaa seenaa'],
 'Create a community account':['የማህበረሰብ መለያ ይፍጠሩ','Herrega hawaasaa uumaa'],
 'Register as a community':['እንደ ማህበረሰብ ይመዝገቡ','Akka hawaasaatti galmaa’aa'],
-'Community account':['የማህበረሰብ መለያ','Herrega hawaasaa']
+'Community account':['የማህበረሰብ መለያ','Herrega hawaasaa'],
+'Community sign-up':['የማህበረሰብ ምዝገባ','Galmee hawaasaa']
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
