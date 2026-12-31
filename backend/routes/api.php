@@ -33,6 +33,9 @@ Route::prefix('v1')->group(function(){
   Route::post('/spare-parts',[SparePartController::class,'store']);
   Route::patch('/spare-parts/{sparePart}',[SparePartController::class,'update']);
  });
+ Route::middleware(['auth:sanctum','role:administrator,supervisor'])->group(function(){
+  Route::get('/team/directory',[DashboardController::class,'teamDirectory']);
+ });
  Route::middleware(['auth:sanctum','role:administrator'])->group(function(){
   Route::get('/admin/overview',[DashboardController::class,'adminOverview']);
   Route::get('/admin/users',[DashboardController::class,'users']);
