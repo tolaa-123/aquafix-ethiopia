@@ -7,6 +7,11 @@ use Illuminate\Support\Str;
 class WaterPointController extends Controller {
  public function index(Request $r){
   $q=WaterPoint::query()->with('creator:id,name')->latest();
+  if($r->user()->role==='supervisor'){
+   $organization=$r->user()->organization;
+   if(!$organization||!$organization->is_active||!$organization->woreda)$q->whereRaw('1 = 0');
+   else $q->where('woreda',$organization->woreda);
+  }
   if($r->user()->role==='community')$q->where('created_by',$r->user()->id);
   return response()->json($q->paginate(20));
  }
