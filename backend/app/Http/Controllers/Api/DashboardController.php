@@ -252,4 +252,21 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function availability(Request $request)
+    {
+        abort_unless($request->user()->role === 'technician', 403);
+        return response()->json(['is_available' => (bool) $request->user()->is_available]);
+    }
+
+    public function updateAvailability(Request $request)
+    {
+        abort_unless($request->user()->role === 'technician', 403);
+        $data = $request->validate(['is_available' => ['required', 'boolean']]);
+        $request->user()->forceFill($data)->save();
+        return response()->json([
+            'message' => 'Availability updated.',
+            'is_available' => (bool) $request->user()->fresh()->is_available,
+        ]);
+    }
+
 }
