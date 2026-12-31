@@ -289,7 +289,7 @@ class DashboardController extends Controller
             'users' => User::query()
                 ->where('role', $role)
                 ->where('is_active', true)
-                ->when($request->user()->role === 'supervisor', function ($query) use ($request) {
+                ->when($request->user()->role === 'supervisor', function ($query) use ($request, $role) {
                     $organization = $request->user()->organization;
                     if (!$organization || !$organization->is_active || !$organization->woreda) {
                         $query->whereRaw('1 = 0');
