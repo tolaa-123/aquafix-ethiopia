@@ -31,6 +31,7 @@ Route::prefix('v1')->group(function(){
   Route::patch('/breakdown-reports/{breakdownReport}',[BreakdownReportController::class,'update']);
  });
  Route::middleware(['auth:sanctum','role:administrator'])->group(function(){
+  Route::get('/admin/overview',[DashboardController::class,'adminOverview']);
   Route::get('/admin/users',[DashboardController::class,'users']);
   Route::post('/admin/users',[DashboardController::class,'storeUser']);
   Route::patch('/admin/users/{user}',[DashboardController::class,'updateUser']);
