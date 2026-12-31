@@ -327,7 +327,7 @@ function DashboardShell(){
    <div className="dashboard-brand-row"><Brand/><button className="sidebar-close" onClick={()=>setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button></div>
    <div className="role-workspace"><small>WORKSPACE</small><b>{config.title}</b><span><i/> {role==='admin'?'Live data workspace':'Role workspace'}</span></div>
    <div className="sidebar-label">WORKSPACE MENU</div>
-   <nav>{config.nav.map((item,i)=><button className={active===item?'active':''} onClick={()=>{setActive(item);setMobileOpen(false)}} key={item}><span className="nav-index">{String(i+1).padStart(2,'0')}</span>{item}{item==='Breakdown reports'&&<em>12</em>}</button>)}</nav>
+   <nav>{config.nav.map((item,i)=><button className={active===item?'active':''} aria-current={active===item?'page':undefined} onClick={()=>{setActive(item);setMobileOpen(false)}} key={item}><span className="nav-index">{String(i+1).padStart(2,'0')}</span>{item}</button>)}</nav>
    <div className="sidebar-help"><span className="help-icon"><ShieldCheck size={17}/></span><b>Need assistance?</b><small>Contact your AquaFix workspace administrator.</small><a href="mailto:hello@aquafix.et">Get support <ArrowUpRight size={13}/></a></div>
    <button className="role-logout" onClick={()=>{sessionStorage.removeItem('aquafix-token');window.location.assign('/login')}}><LockKeyhole size={15}/> Sign out</button>
   </aside>
