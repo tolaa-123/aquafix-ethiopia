@@ -68,7 +68,7 @@ class DashboardController extends Controller
             $metrics = [
                 ['Reports to review', (clone $reports)->whereIn('status', ['submitted', 'under_review'])->count(), 'Reports awaiting validation'],
                 ['Assigned repairs', (clone $reports)->whereIn('status', ['assigned', 'in_progress'])->count(), 'Breakdown reports assigned or underway'],
-                ['Technicians available', User::where('role', 'technician')->where('is_active', true)->where('organization_id', $user->organization_id)->count(), 'Active technician accounts'],
+                ['Technicians available', User::where('role', 'technician')->where('is_active', true)->when($user->role === 'supervisor', fn ($query) => $query->where('organization_id', $user->organization_id))->count(), 'Active technician accounts'],
                 ['Resolved reports', (clone $reports)->where('status', 'resolved')->count(), 'Reports marked resolved'],
             ];
         }
