@@ -18,7 +18,7 @@ It includes:
   - Technician: assignments, inspection records, repair history, parts requests, availability and profile.
   - Supplier: inventory, quotations, approved-order fulfilment and account profile.
   - Community / WASHCO: water points, breakdown reporting, service requests, maintenance history and account profile.
-- Search, filters, status workflows, loading/error/empty states and retry controls in the relevant modules.
+- Search, filters, status workflows, server-side pagination, loading/error/empty states and retry controls in the relevant modules.
 - Responsive dashboard navigation, keyboard focus styles and reduced-motion support.
 - Installable PWA shell with cached static assets and offline-aware dashboard access; live data mutations require a network connection and configured API.
 
