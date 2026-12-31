@@ -363,7 +363,16 @@ const phrases: Record<string, [string,string]> = {
 "Loading account profile…":["የመለያ መገለጫ በመጫን ላይ…","Ibsa herregaa fe’aa jira…"],
 "Designed for coordinated rural water maintenance":["ለተቀናጀ የገጠር የውሃ ጥገና የተዘጋጀ","Suphaa bishaanii baadiyyaa qindaa’eef qophaa’e"],
 "Partners":["አጋሮች","Michoota"],
-"Community":["ማህበረሰብ","Hawaasa"]
+"Community":["ማህበረሰብ","Hawaasa"],
+"Repair network":["የጥገና አውታረ መረብ","Garee suphaa"],
+"Water restored":["ውሃ ተመልሷል","Bishaan deebi’eera"],
+"Community water access":["የማህበረሰብ የውሃ ተደራሽነት","Argama bishaanii hawaasaa"],
+"Community water infrastructure":["የማህበረሰብ የውሃ መሠረተ ልማት","Bu’uuraalee bishaanii hawaasaa"],
+"Rural hand-pump access":["የገጠር የእጅ ፓምፕ ተደራሽነት","Argama paampii harkaa baadiyyaa"],
+"Community-led water development":["በማህበረሰብ የሚመራ የውሃ ልማት","Misooma bishaanii hawaasaan durfamu"],
+"Shared water-point facilities":["የጋራ የውሃ ነጥብ ተቋማት","Dhaabbilee bakka bishaanii waliinii"],
+"Photographs are credited to their creators.":["ፎቶግራፎቹ ለፈጣሪዎቻቸው እውቅና ተሰጥቷቸዋል።","Suuraaleen abbootii kalaqaa isaanii ni galateeffatu."],
+"← Back to website":["← ወደ ድረ-ገጹ ተመለስ","← Gara marsariitii deebi’i"]
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
