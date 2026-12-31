@@ -35,7 +35,9 @@ class DashboardController extends Controller
         } elseif ($user->role === 'technician') {
             $reports->where('assigned_to', $user->id);
         }
-        $recentReports = (clone $reports)->with('waterPoint:id,name,woreda')->latest()->limit(8)->get()
+        // Suppliers must never receive breakdown-report data through the generic dashboard.
+        // Their overview is built from supplier-scoped inventory and parts-request endpoints.
+        $recentReports = $user->role === 'supplier' ? collect() : (clone $reports)->with('waterPoint:id,name,woreda')->latest()->limit(8)->get()
             ->map(fn (BreakdownReport $report) => [
                 'id' => $report->id, 'code' => $report->report_code,
                 'water_point' => $report->waterPoint?->name, 'woreda' => $report->waterPoint?->woreda,
