@@ -438,6 +438,7 @@ class RegistrationAndAdminUsersTest extends TestCase
             'status' => 'submitted',
         ]);
 
+        $supervisor->refresh();
         Sanctum::actingAs($supervisor);
         $this->getJson('/api/v1/team/directory?role=technician')
             ->assertOk()
