@@ -326,6 +326,7 @@ function DashboardShell(){
  const {theme}=useSitePreferences();
  const isOverview=active===config.nav[0];
  useEffect(()=>{const online=()=>setIsOnline(true);const offline=()=>setIsOnline(false);window.addEventListener('online',online);window.addEventListener('offline',offline);return()=>{window.removeEventListener('online',online);window.removeEventListener('offline',offline)}},[]);
+ useEffect(()=>{if(!mobileOpen)return;const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')setMobileOpen(false)};window.addEventListener('keydown',closeOnEscape);return()=>window.removeEventListener('keydown',closeOnEscape)},[mobileOpen]);
 
  if(!authReady)return <div className="auth-layout"><main className="auth-main"><div className="auth-card"><h2>Checking secure access…</h2><p className="auth-subtitle">Please wait while AquaFix verifies your account.</p></div></main></div>;
  return <div className={theme==='dark'?'role-dashboard dashboard-dark':'role-dashboard'}>
@@ -337,6 +338,7 @@ function DashboardShell(){
    <div className="sidebar-help"><span className="help-icon"><ShieldCheck size={17}/></span><b>Need assistance?</b><small>Contact your AquaFix workspace administrator.</small><a href="mailto:hello@aquafix.et">Get support <ArrowUpRight size={13}/></a></div>
    <button className="role-logout" onClick={()=>{sessionStorage.removeItem('aquafix-token');window.location.assign('/login')}}><LockKeyhole size={15}/> Sign out</button>
   </aside>
+  {mobileOpen&&<button type="button" className="sidebar-backdrop" aria-label="Close navigation menu" onClick={()=>setMobileOpen(false)}/>}
   <main className="role-main">
    <header className="dashboard-topbar"><div className="dashboard-heading"><button className="dashboard-menu-toggle" onClick={()=>setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu/></button><div><span className="section-kicker">AQUAFIX ETHIOPIA / WORKSPACE</span><h1>{active}</h1><p>{config.subtitle}</p></div></div><div className="topbar-actions"><PreferenceControls/><div className="notification-wrap"><button className="icon-action notification-button" onClick={()=>setNotifications(!notifications)} aria-label="Notifications" aria-expanded={notifications}><BellGlyph/><i/></button>{notifications&&<div className="notification-popover"><b>Notifications</b><p>Live notification delivery has not been enabled for this workspace yet.</p></div>}</div><button className="profile-trigger" onClick={()=>setProfileOpen(!profileOpen)} aria-expanded={profileOpen}><span className="avatar-circle">{config.title.charAt(0)}</span><span><b>{currentUser?.name||'Workspace user'}</b><small>{config.title}</small></span><ChevronGlyph/></button>{profileOpen&&<div className="profile-popover"><b>{currentUser?.name||'Workspace user'}</b><small>{currentUser?.role||role}</small><button onClick={()=>setActive(config.nav[config.nav.length-1])}>Profile & settings</button><button onClick={()=>{sessionStorage.removeItem('aquafix-token');window.location.assign('/login')}}>Sign out</button></div>}</div></header>
    
