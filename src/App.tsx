@@ -97,7 +97,7 @@ function AdminUserManagement(){
    const response=await fetch(API+'/api/v1/admin/users',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name:invite.name,email:invite.email,phone:invite.phone||null,role:invite.role})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.message||Object.values(data.errors||{}).flat().join(' ')||'Invitation could not be created.');
-   setNotice(data.message||'Invitation created.');setShowInvite(false);setInvite({name:'',email:'',phone:'',role:'technician'});await loadUsers(1);
+   setNotice('Invitation record created. Email delivery depends on the server email configuration.');setShowInvite(false);setInvite({name:'',email:'',phone:'',role:'technician'});await loadUsers(1);
   }catch(e){setError(e instanceof Error?e.message:'Invitation failed.');}
   finally{setBusy(false);}
  }
