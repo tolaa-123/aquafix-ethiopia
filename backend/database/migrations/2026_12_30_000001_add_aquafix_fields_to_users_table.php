@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Keep PostgreSQL DDL outside a transaction so the first failing statement is visible.
+    public $withinTransaction = false;
+
     public function up(): void
     {
         if (!Schema::hasColumn('users', 'phone')) {
