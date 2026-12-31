@@ -57,7 +57,7 @@ class DashboardController extends Controller
         } else {
             $metrics = [
                 ['Reports to review', (clone $reports)->whereIn('status', ['submitted', 'under_review'])->count(), 'Reports awaiting validation'],
-                ['Open work orders', (clone $reports)->whereIn('status', ['assigned', 'in_progress'])->count(), 'Repairs assigned or underway'],
+                ['Assigned repairs', (clone $reports)->whereIn('status', ['assigned', 'in_progress'])->count(), 'Breakdown reports assigned or underway'],
                 ['Technicians available', User::where('role', 'technician')->where('is_active', true)->count(), 'Active technician accounts'],
                 ['Resolved reports', (clone $reports)->where('status', 'resolved')->count(), 'Reports marked resolved'],
             ];
