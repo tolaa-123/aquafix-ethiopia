@@ -14,6 +14,10 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - name: Validate PWA assets
+        run: |
+          node --check public/sw.js
+          node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
   backend:
     runs-on: ubuntu-latest
     steps:
