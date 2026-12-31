@@ -419,7 +419,7 @@ class RegistrationAndAdminUsersTest extends TestCase
             'scheme_type' => 'hand_pump',
             'created_by' => $admin->id,
         ]);
-        BreakdownReport::create([
+        $insideReport = BreakdownReport::create([
             'report_code' => 'AFR-GURSUM01',
             'water_point_id' => $inside->id,
             'reported_by' => $admin->id,
@@ -440,6 +440,14 @@ class RegistrationAndAdminUsersTest extends TestCase
 
         $supervisor->refresh();
         Sanctum::actingAs($supervisor);
+        $this->patchJson('/api/v1/breakdown-reports/' . $insideReport->id, [
+            'assigned_to' => $otherTechnician->id,
+            'status' => 'assigned',
+        ])->assertForbidden();
+        $this->patchJson('/api/v1/breakdown-reports/' . $insideReport->id, [
+            'assigned_to' => $technician->id,
+            'status' => 'assigned',
+        ])->assertOk();
         $this->getJson('/api/v1/team/directory?role=technician')
             ->assertOk()
             ->assertJsonCount(1, 'users.data');
