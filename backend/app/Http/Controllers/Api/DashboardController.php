@@ -255,7 +255,7 @@ class DashboardController extends Controller
     public function availability(Request $request)
     {
         abort_unless($request->user()->role === 'technician', 403);
-        return response()->json(['is_available' => (bool) $request->user()->is_available]);
+        return response()->json(['is_available' => (bool) $request->user()->fresh()->is_available]);
     }
 
     public function updateAvailability(Request $request)
