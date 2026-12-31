@@ -537,4 +537,47 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertOk()->assertJsonPath('parts_request.status', 'fulfilled');
     }
 
+
+    public function test_community_can_register_and_report_only_its_own_water_points(): void
+    {
+        $community = User::create([
+            'name' => 'Community WASHCO',
+            'email' => 'community-washco@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'community',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $otherCommunity = User::create([
+            'name' => 'Other WASHCO',
+            'email' => 'other-washco@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'community',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        Sanctum::actingAs($community);
+        $created = $this->postJson('/api/v1/water-points', [
+            'name' => 'Community hand pump',
+            'region' => 'Oromia',
+            'zone' => 'East Hararghe',
+            'woreda' => 'Gursum',
+            'kebele' => 'Kebele 01',
+            'scheme_type' => 'hand_pump',
+        ])->assertCreated()->assertJsonPath('water_point.created_by', $community->id);
+        $pointId = $created->json('water_point.id');
+
+        Sanctum::actingAs($otherCommunity);
+        $this->getJson('/api/v1/water-points/' . $pointId)->assertForbidden();
+
+        Sanctum::actingAs($community);
+        $this->postJson('/api/v1/breakdown-reports', [
+            'water_point_id' => $pointId,
+            'issue_type' => 'pump_failure',
+            'description' => 'The community hand pump has stopped delivering water.',
+            'priority' => 'high',
+        ])->assertCreated();
+    }
+
 }
