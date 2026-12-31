@@ -63,7 +63,10 @@ const phrases: Record<string, [string,string]> = {
 'SUPERVISOR VERIFICATION':['የተቆጣጣሪ ማረጋገጫ','Mirkaneessa to’ataa'],
 'Restoration verified and report resolved.':['የውሃ አገልግሎት መመለሱ ተረጋግጧል፤ ሪፖርቱ ተዘግቷል።','Bishaan deebi’uun mirkanaa’eera; gabaasni xumurameera.'],
 'Describe the checks performed and confirm service restoration.':['የተደረጉትን ምርመራዎች ይግለጹ እና የውሃ አገልግሎት መመለሱን ያረጋግጡ።','Qorannoo taasifame ibsaa; tajaajilli bishaanii deebi’uu isaa mirkaneessaa.'],
-'Verified / resolved':['ተረጋግጧል / ተፈቷል','Mirkanaa’eera / furameera']
+'Verified / resolved':['ተረጋግጧል / ተፈቷል','Mirkanaa’eera / furameera'],
+
+'You are offline. The AquaFix app shell is available, but live records and saving require an internet connection.':['ከኢንተርኔት ጋር አልተገናኙም። የAquaFix መተግበሪያ መሠረታዊ ገጽ ይገኛል፤ የቀጥታ መዝገቦችን ለማየትና ለማስቀመጥ ኢንተርኔት ያስፈልጋል።','Interneetii irraa citeera. Fuulli bu’uuraa AquaFix ni jira; galmeewwan kallattii ilaaluuf fi kuusuuf interneetii barbaachisa.'],
+'Offline application shell':['የኦፍላይን መተግበሪያ መሠረት','Bu’uura appii offline']
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
