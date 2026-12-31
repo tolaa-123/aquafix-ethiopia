@@ -104,6 +104,34 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function adminReports(Request $request)
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+        $base = BreakdownReport::query();
+        if (!empty($filters['from'])) $base->whereDate('created_at', '>=', $filters['from']);
+        if (!empty($filters['to'])) $base->whereDate('created_at', '<=', $filters['to']);
+        return response()->json([
+            'summary' => [
+                'total_reports' => (clone $base)->count(),
+                'open_reports' => (clone $base)->whereNotIn('status', ['resolved', 'rejected'])->count(),
+                'resolved_reports' => (clone $base)->where('status', 'resolved')->count(),
+                'rejected_reports' => (clone $base)->where('status', 'rejected')->count(),
+            ],
+            'status_breakdown' => (clone $base)->selectRaw('status, COUNT(*) as total')->groupBy('status')->orderBy('status')->get(),
+            'issue_breakdown' => (clone $base)->selectRaw('issue_type, COUNT(*) as total')->groupBy('issue_type')->orderByDesc('total')->get(),
+            'monthly_reports' => (clone $base)->selectRaw("TO_CHAR(created_at, 'YYYY-MM') as month, COUNT(*) as total")->groupBy('month')->orderBy('month')->limit(12)->get(),
+            'recent_reports' => (clone $base)->with(['waterPoint:id,name,woreda', 'reporter:id,name'])->latest()->limit(100)->get()->map(fn (BreakdownReport $report) => [
+                'code' => $report->report_code, 'water_point' => $report->waterPoint?->name,
+                'woreda' => $report->waterPoint?->woreda, 'issue_type' => $report->issue_type,
+                'priority' => $report->priority, 'status' => $report->status,
+                'reported_by' => $report->reporter?->name, 'created_at' => $report->created_at,
+            ]),
+        ]);
+    }
+
     public function users(Request $request)
     {
         $query = User::query()
