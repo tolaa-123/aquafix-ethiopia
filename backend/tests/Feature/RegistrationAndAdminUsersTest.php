@@ -253,4 +253,47 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertOk()->assertJsonPath('parts_request.status', 'approved');
     }
 
+    public function test_administrator_can_register_and_suspend_an_organization(): void
+    {
+        $admin = User::create([
+            'name' => 'Organization Admin',
+            'email' => 'org-admin@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'administrator',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        Sanctum::actingAs($admin);
+        $created = $this->postJson('/api/v1/admin/organizations', [
+            'name' => 'Gursum Woreda Water Office',
+            'type' => 'woreda_office',
+            'region' => 'Oromia',
+            'woreda' => 'Gursum',
+        ])->assertCreated()->assertJsonPath('organization.is_active', true);
+
+        $id = $created->json('organization.id');
+        $this->patchJson('/api/v1/admin/organizations/' . $id, [
+            'is_active' => false,
+        ])->assertOk()->assertJsonPath('organization.is_active', false);
+    }
+
+    public function test_technician_can_update_own_availability(): void
+    {
+        $technician = User::create([
+            'name' => 'Available Technician',
+            'email' => 'available-tech@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'technician',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        Sanctum::actingAs($technician);
+        $this->getJson('/api/v1/technician/availability')
+            ->assertOk()
+            ->assertJsonPath('is_available', true);
+        $this->putJson('/api/v1/technician/availability', [
+            'is_available' => false,
+        ])->assertOk()->assertJsonPath('is_available', false);
+    }
+
 }
