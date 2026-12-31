@@ -2,6 +2,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\SparePart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
