@@ -29,6 +29,9 @@ Route::prefix('v1')->group(function(){
   Route::post('/breakdown-reports',[BreakdownReportController::class,'store']);
   Route::get('/breakdown-reports/{breakdownReport}',[BreakdownReportController::class,'show']);
   Route::patch('/breakdown-reports/{breakdownReport}',[BreakdownReportController::class,'update']);
+  Route::get('/spare-parts',[SparePartController::class,'index']);
+  Route::post('/spare-parts',[SparePartController::class,'store']);
+  Route::patch('/spare-parts/{sparePart}',[SparePartController::class,'update']);
  });
  Route::middleware(['auth:sanctum','role:administrator'])->group(function(){
   Route::get('/admin/overview',[DashboardController::class,'adminOverview']);
