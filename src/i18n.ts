@@ -91,6 +91,16 @@ const phrases: Record<string, [string,string]> = {
 'Inventory item updated.':['የክምችት ዕቃው ተዘምኗል።','Meeshaan kuusaa haaromfameera.'],
 'Catalogue item created.':['የካታሎግ ዕቃ ተፈጥሯል።','Meeshaan kataloogii uumameera.'],
 
+'Status unavailable':['ሁኔታው አይገኝም','Haalli hin mirkanoofne'],
+'Availability could not be confirmed. Retry before changing this setting.':['ተገኝነትን ማረጋገጥ አልተቻለም። ይህን ቅንብር ከመቀየርዎ በፊት እንደገና ይሞክሩ።','Argamuun mirkanaa’uu hin dandeenye. Qindaa’ina kana jijjiiruu dura irra deebi’aa yaalaa.'],
+'Available for assignments':['ለሥራ ምደባ ዝግጁ','Hojii ramadamuuf qophaa’aa'],
+'Unavailable for assignments':['ለሥራ ምደባ አይገኝም','Hojii ramadamuuf hin jiru'],
+'Set unavailable':['አይገኝም ብለው ያድርጉ','Hin jiru jedhanii kaa’aa'],
+'Set available':['ይገኛል ብለው ያድርጉ','Ni jira jedhanii kaa’aa'],
+'Your availability has been updated.':['የተገኝነት ሁኔታዎ ተዘምኗል።','Haalli argamuu keessanii haaromfameera.'],
+'Field availability':['የመስክ ተገኝነት','Argamuu dirree'],
+'CURRENT STATUS':['የአሁኑ ሁኔታ','Haala ammaa'],
+
 'You are offline. The AquaFix app shell is available, but live records and saving require an internet connection.':['ከኢንተርኔት ጋር አልተገናኙም። የAquaFix መተግበሪያ መሠረታዊ ገጽ ይገኛል፤ የቀጥታ መዝገቦችን ለማየትና ለማስቀመጥ ኢንተርኔት ያስፈልጋል።','Interneetii irraa citeera. Fuulli bu’uuraa AquaFix ni jira; galmeewwan kallattii ilaaluuf fi kuusuuf interneetii barbaachisa.'],
 'Offline application shell':['የኦፍላይን መተግበሪያ መሠረት','Bu’uura appii offline']
 }
