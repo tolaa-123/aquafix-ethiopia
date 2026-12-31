@@ -260,3 +260,10 @@ body.dark-mode .admin-users-heading h2,body.dark-mode .admin-user-summary b,body
 .admin-analytics-grid h3{margin:0 0 12px;font-size:15px}
 .admin-analytics-grid p{display:flex;justify-content:space-between;gap:12px;margin:9px 0;padding-bottom:8px;border-bottom:1px solid var(--surface-border,#e2e8f0);text-transform:capitalize}
 @media(max-width:900px){.admin-analytics-grid{grid-template-columns:1fr}}
+
+
+/* Consistent keyboard focus for every dashboard and public-site control */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2f8b61;outline-offset:3px}
+:where(button,a):disabled{cursor:not-allowed}
+.data-table-wrap,.admin-user-table-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
