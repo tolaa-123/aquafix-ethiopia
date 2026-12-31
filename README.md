@@ -13,10 +13,10 @@ It includes:
 - Light and dark appearance preferences.
 - Login, community registration, contact verification, forgot-password and reset-password screens.
 - Five role-specific workspaces:
-  - Administrator: overview, user management, organizations, water points, breakdown reports, work-order tracking, spare parts, suppliers, reports and profile.
+  - Administrator: overview, user management, organizations, water points, breakdown reports, repair tracking, parts-request quotation approval, spare parts catalogue, suppliers, reports and profile.
   - Supervisor / Woreda Officer: overview, breakdown review, repair tracking, technician directory, water points, spare parts, suppliers, reports and profile.
   - Technician: assignments, inspection records, repair history, parts requests, availability and profile.
-  - Supplier: inventory, quotations, orders and business profile.
+  - Supplier: inventory, quotations, approved-order fulfilment and business profile.
   - Community / WASHCO: water points, breakdown reporting, service requests, maintenance history and profile.
 - Search, filters, status workflows, loading/error/empty states and retry controls in the relevant modules.
 - Responsive dashboard navigation, keyboard focus styles and reduced-motion support.
