@@ -375,7 +375,13 @@ const phrases: Record<string, [string,string]> = {
 "← Back to website":["← ወደ ድረ-ገጹ ተመለስ","← Gara marsariitii deebi’i"],
 "AquaFix API is not configured. Live data and saving are unavailable until the API URL is configured.":["የAquaFix API አልተዋቀረም። የAPI አድራሻው እስኪዋቀር ድረስ ቀጥታ መረጃና ማስቀመጥ አይገኙም።","API’n AquaFix hin qophoofne. Hanga teessoon API qophaa’utti deetaan kallattii fi kuusaan hin danda’amu."],
 "The frontend is ready for deployment. Live account and dashboard features require the API URL to be configured and the backend to be running.":["የፊት ገጽ መተግበሪያው ለማስተናገድ ዝግጁ ነው። የቀጥታ መለያና ዳሽቦርድ ባህሪያት እንዲሰሩ የAPI አድራሻ መዋቀርና የኋላ ክፍሉ መስራት አለበት።","Appiin fuulduraa deploy gochuuf qophaa’eera. Amaloonni herregaa fi daashboordii kallattii akka hojjetaniif teessoon API qophaa’uu fi backend hojjechuu qaba."],
-"Yes. Registered Community / WASHCO users can select their water point, describe the problem and submit a breakdown report. They can follow its status and maintenance history from their workspace.":["አዎ። የተመዘገቡ የማህበረሰብ / WASHCO ተጠቃሚዎች የውሃ ነጥባቸውን መርጠው ችግሩን በመግለጽ የብልሽት ሪፖርት ማቅረብ ይችላሉ። ከሥራ ቦታቸው የሪፖርቱን ሁኔታና የጥገና ታሪክ መከታተል ይችላሉ።","Eeyyee. Fayyadamtoonni Hawaasa / WASHCO galmaa’an bakka bishaanii isaanii filatanii, rakkoo ibsanii gabaasa caccabaa dhiyeessuu danda’u. Haala gabaasaa fi seenaa suphaa iddoo hojii isaanii irraa hordofuu danda’u."]
+"Yes. Registered Community / WASHCO users can select their water point, describe the problem and submit a breakdown report. They can follow its status and maintenance history from their workspace.":["አዎ። የተመዘገቡ የማህበረሰብ / WASHCO ተጠቃሚዎች የውሃ ነጥባቸውን መርጠው ችግሩን በመግለጽ የብልሽት ሪፖርት ማቅረብ ይችላሉ። ከሥራ ቦታቸው የሪፖርቱን ሁኔታና የጥገና ታሪክ መከታተል ይችላሉ።","Eeyyee. Fayyadamtoonni Hawaasa / WASHCO galmaa’an bakka bishaanii isaanii filatanii, rakkoo ibsanii gabaasa caccabaa dhiyeessuu danda’u. Haala gabaasaa fi seenaa suphaa iddoo hojii isaanii irraa hordofuu danda’u."],
+"This page could not be found.":["ይህ ገጽ ሊገኝ አልቻለም።","Fuulli kun hin argamne."],
+"The link may be outdated or the address may have been entered incorrectly.":["ሊንኩ ያረጀ ሊሆን ይችላል ወይም አድራሻው በስህተት ተጽፎ ሊሆን ይችላል።","Liinkiin kun kan durii ta’uu danda’a yookaan teessoon dogoggoraan galfameera."],
+"404 · PAGE NOT FOUND":["404 · ገጽ አልተገኘም","404 · FUULLI HIN ARGAMNE"],
+"Let's get you back on track.":["ወደ ትክክለኛው ገጽ እንመልስዎ።","Gara fuula sirrii haa deebisnu."],
+"The page you requested is not available.":["የጠየቁት ገጽ አይገኝም።","Fuulli isin gaafattan hin jiru."],
+"Go to AquaFix home":["ወደ AquaFix መነሻ ይሂዱ","Gara fuula jalqabaa AquaFix deemaa"]
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
