@@ -1,0 +1,18 @@
+{
+  "name": "AquaFix Ethiopia",
+  "short_name": "AquaFix",
+  "description": "Coordinate rural water maintenance, repair teams and spare-parts supply.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F8F7",
+  "theme_color": "#113F30",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
