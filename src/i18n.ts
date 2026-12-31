@@ -101,6 +101,12 @@ const phrases: Record<string, [string,string]> = {
 'Field availability':['የመስክ ተገኝነት','Argamuu dirree'],
 'CURRENT STATUS':['የአሁኑ ሁኔታ','Haala ammaa'],
 
+'Edit organization':['ድርጅት ያርትዑ','Dhaabbata gulaalaa'],
+'Edit':['አርትዕ','Gulaali'],
+'Save changes':['ለውጦችን ያስቀምጡ','Jijjiirama kuusaa'],
+'Organization details updated.':['የድርጅቱ ዝርዝሮች ተዘምነዋል።','Odeeffannoon dhaabbataa haaromfameera.'],
+'Register organization':['ድርጅት ይመዝግቡ','Dhaabbata galmeessaa'],
+
 'You are offline. The AquaFix app shell is available, but live records and saving require an internet connection.':['ከኢንተርኔት ጋር አልተገናኙም። የAquaFix መተግበሪያ መሠረታዊ ገጽ ይገኛል፤ የቀጥታ መዝገቦችን ለማየትና ለማስቀመጥ ኢንተርኔት ያስፈልጋል።','Interneetii irraa citeera. Fuulli bu’uuraa AquaFix ni jira; galmeewwan kallattii ilaaluuf fi kuusuuf interneetii barbaachisa.'],
 'Offline application shell':['የኦፍላይን መተግበሪያ መሠረት','Bu’uura appii offline']
 }
