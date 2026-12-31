@@ -25,8 +25,8 @@ class DashboardController extends Controller
                 $reports->whereRaw('1 = 0');
                 $points->whereRaw('1 = 0');
             } else {
-                $reports->whereHas('waterPoint', fn ($query) => $query->where('woreda', $organization->woreda));
-                $points->where('woreda', $organization->woreda);
+                $reports->whereHas('waterPoint', fn ($query) => $query->where('woreda', $organization->woreda)->when($organization->region, fn ($point) => $point->where('region', $organization->region))->when($organization->zone, fn ($point) => $point->where('zone', $organization->zone)));
+                $points->where('woreda', $organization->woreda)->when($organization->region, fn ($point) => $point->where('region', $organization->region))->when($organization->zone, fn ($point) => $point->where('zone', $organization->zone));
             }
         }
         if ($user->role === 'community') {
