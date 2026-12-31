@@ -403,7 +403,12 @@ const phrases: Record<string, [string,string]> = {
 "of":["ከ","kan"],
 "Items on this page":["በዚህ ገጽ ላይ ያሉ እቃዎች","Meeshaalee fuula kana irratti jiran"],
 "Low stock on this page":["በዚህ ገጽ ላይ ዝቅተኛ ክምችት","Kuusaa xiqqaa fuula kana irratti"],
-"In stock on this page":["በዚህ ገጽ ላይ በክምችት ያሉ","Kuusaa keessa fuula kana irratti"]
+"In stock on this page":["በዚህ ገጽ ላይ በክምችት ያሉ","Kuusaa keessa fuula kana irratti"],
+"pending":["በመጠባበቅ ላይ","Eegaa jira"],
+"approved":["ጸድቋል","Mirkanaa’eera"],
+"quoted":["የዋጋ ጥቆማ ቀርቧል","Tilmaamni gatii dhiyaateera"],
+"fulfilled":["ተሟልቷል","Guutameera"],
+"Awaiting supplier":["አቅራቢን በመጠባበቅ ላይ","Dhiyeessaa eegaa jira"]
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
