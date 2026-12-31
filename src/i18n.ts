@@ -55,7 +55,15 @@ const phrases: Record<string, [string,string]> = {
 'No water points found.':['ምንም የውሃ ነጥብ አልተገኘም።','Tuqaan bishaanii hin argamne.'],
 'No breakdown reports found.':['ምንም የብልሽት ሪፖርት አልተገኘም።','Gabaasni caccabuu hin argamne.'],
 'No active technicians accounts found.':['ንቁ የቴክኒሻን መለያ አልተገኘም።','Herregni teeknishaanii socho’aan hin argamne.'],
-'No active suppliers accounts found.':['ንቁ የአቅራቢ መለያ አልተገኘም።','Herregni dhiyeessaa socho’aan hin argamne.']
+'No active suppliers accounts found.':['ንቁ የአቅራቢ መለያ አልተገኘም።','Herregni dhiyeessaa socho’aan hin argamne.'],
+
+'Verify restoration':['የውሃ አገልግሎት መመለሱን ያረጋግጡ','Bishaan deebi’uu isaa mirkaneessaa'],
+'Confirm restoration':['መመለሱን ያረጋግጡ','Deebi’uu isaa mirkaneessaa'],
+'Verification notes':['የማረጋገጫ ማስታወሻዎች','Yaadannoo mirkaneessaa'],
+'SUPERVISOR VERIFICATION':['የተቆጣጣሪ ማረጋገጫ','Mirkaneessa to’ataa'],
+'Restoration verified and report resolved.':['የውሃ አገልግሎት መመለሱ ተረጋግጧል፤ ሪፖርቱ ተዘግቷል።','Bishaan deebi’uun mirkanaa’eera; gabaasni xumurameera.'],
+'Describe the checks performed and confirm service restoration.':['የተደረጉትን ምርመራዎች ይግለጹ እና የውሃ አገልግሎት መመለሱን ያረጋግጡ።','Qorannoo taasifame ibsaa; tajaajilli bishaanii deebi’uu isaa mirkaneessaa.'],
+'Verified / resolved':['ተረጋግጧል / ተፈቷል','Mirkanaa’eera / furameera']
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
