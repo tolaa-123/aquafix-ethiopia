@@ -78,4 +78,50 @@ class RegistrationAndAdminUsersTest extends TestCase
             'is_active' => 1,
         ]);
     }
+    public function test_login_returns_a_bearer_token_and_logout_revokes_it(): void
+    {
+        $user = User::create([
+            'name' => 'Verified Member',
+            'email' => 'verified@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'community',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        $login = $this->postJson('/api/v1/auth/login', [
+            'identity' => 'verified@example.test',
+            'password' => 'StrongPass123',
+        ]);
+
+        $login->assertOk()->assertJsonPath('user.role', 'community');
+        $token = $login->json('token');
+        $this->assertIsString($token);
+        $this->assertNotEmpty($token);
+
+        $this->withToken($token)->getJson('/api/v1/auth/me')
+            ->assertOk()
+            ->assertJsonPath('user.id', $user->id);
+
+        $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
+
+        $this->withToken($token)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_unverified_user_cannot_sign_in(): void
+    {
+        User::create([
+            'name' => 'Pending Member',
+            'email' => 'pending@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'community',
+            'is_active' => false,
+        ]);
+
+        $this->postJson('/api/v1/auth/login', [
+            'identity' => 'pending@example.test',
+            'password' => 'StrongPass123',
+        ])->assertUnprocessable();
+    }
+
 }
