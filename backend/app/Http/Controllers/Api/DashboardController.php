@@ -51,7 +51,20 @@ class DashboardController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('is_active', $request->string('status') === 'active');
+            $status = (string) $request->string('status');
+            if ($status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($status === 'pending') {
+                $query->where('is_active', false)
+                    ->whereNull('email_verified_at')
+                    ->whereNull('phone_verified_at');
+            } elseif ($status === 'suspended') {
+                $query->where('is_active', false)
+                    ->where(function ($builder) {
+                        $builder->whereNotNull('email_verified_at')
+                            ->orWhereNotNull('phone_verified_at');
+                    });
+            }
         }
 
         return response()->json(['users' => $query->paginate(25)->withQueryString()]);
