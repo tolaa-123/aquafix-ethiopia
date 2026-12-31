@@ -80,7 +80,7 @@ function AdminUserManagement(){
 function DashboardShell(){
  const [authReady,setAuthReady]=useState(false);
  useEffect(()=>{let cancelled=false;const token=sessionStorage.getItem('aquafix-token');if(!token){window.location.replace('/login');return}if(!API){sessionStorage.removeItem('aquafix-token');window.location.replace('/login');return}fetch(API+'/api/v1/auth/me',{headers:{Accept:'application/json',Authorization:'Bearer '+token}}).then(async response=>{if(!response.ok)throw new Error('Authentication expired');const data=await response.json();const role=data?.user?.role;const expected=window.location.pathname.split('/')[2]||'community';const routeRole=role==='administrator'?'admin':role;if(routeRole!==expected){window.location.replace(destinations[role as Role]||'/dashboard/community');return}if(!cancelled)setAuthReady(true)}).catch(()=>{sessionStorage.removeItem('aquafix-token');window.location.replace('/login')});return()=>{cancelled=true}},[]);
- if(!authReady)return <div className="auth-layout"><main className="auth-main"><div className="auth-card"><h2>Checking secure access…</h2><p className="auth-subtitle">Please wait while AquaFix verifies your account.</p></div></main></div>;
+
  const roleKey=window.location.pathname.split('/')[2]||'community';
  const role=roleKey==='admin'?'admin':roleKey;
  const config=dashboardConfig[role]||dashboardConfig.community;
@@ -101,6 +101,7 @@ function DashboardShell(){
  const openAction=(action:string)=>{setFormValue('');setModal(action)};
  const submitDemo=(e:FormEvent)=>{e.preventDefault();if(!formValue.trim())return;setNotice(actionMessage(modal));setModal('');};
  function actionMessage(action:string){return action+' saved in this interactive UI preview. Connect the API later to persist real records.'}
+ if(!authReady)return <div className="auth-layout"><main className="auth-main"><div className="auth-card"><h2>Checking secure access…</h2><p className="auth-subtitle">Please wait while AquaFix verifies your account.</p></div></main></div>;
  return <div className={theme==='dark'?'role-dashboard dashboard-dark':'role-dashboard'}>
   <aside className={mobileOpen?'role-sidebar sidebar-open':'role-sidebar'}>
    <div className="dashboard-brand-row"><Brand/><button className="sidebar-close" onClick={()=>setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button></div>
