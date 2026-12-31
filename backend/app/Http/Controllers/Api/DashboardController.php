@@ -31,6 +31,37 @@ class DashboardController extends Controller
         ]);
     }
 
+
+    public function adminOverview()
+    {
+        $recentReports = BreakdownReport::query()
+            ->with(['waterPoint:id,name,woreda', 'reporter:id,name'])
+            ->latest()
+            ->limit(8)
+            ->get()
+            ->map(fn (BreakdownReport $report) => [
+                'id' => $report->id,
+                'code' => $report->report_code,
+                'water_point' => $report->waterPoint?->name,
+                'woreda' => $report->waterPoint?->woreda,
+                'issue_type' => $report->issue_type,
+                'priority' => $report->priority,
+                'status' => $report->status,
+                'reported_by' => $report->reporter?->name,
+                'created_at' => $report->created_at,
+            ]);
+
+        return response()->json([
+            'metrics' => [
+                'users' => User::count(),
+                'active_users' => User::where('is_active', true)->count(),
+                'water_points' => WaterPoint::count(),
+                'open_reports' => BreakdownReport::whereNotIn('status', ['resolved', 'rejected'])->count(),
+            ],
+            'recent_reports' => $recentReports,
+        ]);
+    }
+
     public function users(Request $request)
     {
         $query = User::query()
