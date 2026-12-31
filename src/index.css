@@ -250,3 +250,6 @@ body.dark-mode .admin-users-heading h2,body.dark-mode .admin-user-summary b,body
 .availability-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px;border:1px solid var(--border,#e2e8f0);border-radius:16px;background:var(--card,#fff);margin-top:20px}.availability-card h3{margin:10px 0 6px;font-size:21px}.availability-card p{margin:0;color:var(--muted,#64748b);max-width:560px;line-height:1.6}.availability-card .button-primary,.availability-card .subtle-button{min-width:150px}@media(max-width:640px){.availability-card{align-items:flex-start;flex-direction:column}.availability-card button{width:100%}}
 
 .profile-edit-form{max-width:640px;margin:20px 0 0;box-shadow:none;border:1px solid var(--border,#e2e8f0)}.profile-edit-form .modal-actions{justify-content:flex-start}
+
+.admin-users-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-users-actions .button-primary,.admin-users-actions .subtle-button{white-space:nowrap}
+@media(max-width:640px){.admin-users-actions{width:100%;justify-content:flex-start}.admin-users-heading{flex-wrap:wrap}}
