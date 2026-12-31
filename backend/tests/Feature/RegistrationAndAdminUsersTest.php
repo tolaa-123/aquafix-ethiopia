@@ -6,6 +6,7 @@ use App\Models\SparePart;
 use App\Models\Organization;
 use App\Models\WaterPoint;
 use App\Models\BreakdownReport;
+use App\Models\PartsRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
