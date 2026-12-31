@@ -5,8 +5,9 @@ use App\Models\SparePart;
 use Illuminate\Http\Request;
 class SparePartController extends Controller {
  public function index(Request $r){
-  $q=SparePart::query()->with('supplier:id,name')->where('is_active',true)->latest();
+  $q=SparePart::query()->with('supplier:id,name')->latest();
   if($r->user()->role==='supplier')$q->where('supplier_id',$r->user()->id);
+  else $q->where('is_active',true);
   if($r->filled('search')){$term=trim((string)$r->string('search'));$q->where(fn($b)=>$b->where('name','like',"%{$term}%")->orWhere('sku','like',"%{$term}%")->orWhere('category','like',"%{$term}%"));}
   if($r->filled('category'))$q->where('category',$r->string('category'));
   return response()->json($q->paginate(25)->withQueryString());
