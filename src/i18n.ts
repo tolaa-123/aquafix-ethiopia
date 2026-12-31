@@ -133,6 +133,25 @@ const phrases: Record<string, [string,string]> = {
 'Save profile':['መገለጫውን ያስቀምጡ','Ibsa kuusaa'],
 'Profile details saved.':['የመገለጫ ዝርዝሮች ተቀምጠዋል።','Odeeffannoon ibsa kuufameera.'],
 
+'LIVE DATABASE RECORDS':['የቀጥታ የውሂብ መዝገቦች','Galmeewwan deetaa kallattii'],
+'DATABASE RECORD':['የውሂብ መዝገብ','Galmee deetaa'],
+'ORGANIZATION RECORD':['የድርጅት መዝገብ','Galmee dhaabbataa'],
+'PLATFORM ADMINISTRATION':['የመድረክ አስተዳደር','Bulchiinsa waltajjii'],
+'AUTHORIZED DIRECTORY':['የተፈቀደ ማውጫ','Tarree hayyamame'],
+'NETWORK CATALOGUE':['የአውታረ መረብ ካታሎግ','Kataloogii networkii'],
+'FIELD INSPECTION · LIVE':['የመስክ ምርመራ · ቀጥታ','Qorannoo dirree · kallattii'],
+'ACCOUNT SETTINGS':['የመለያ ቅንብሮች','Qindaa’ina herregaa'],
+'TECHNICIAN WORKSPACE · LIVE':['የቴክኒሻን የሥራ ቦታ · ቀጥታ','Iddoo hojii teeknishaanii · kallattii'],
+'SUPPLIER WORKSPACE · LIVE':['የአቅራቢ የሥራ ቦታ · ቀጥታ','Iddoo hojii dhiyeessaa · kallattii'],
+'LIVE OPERATIONS OVERVIEW':['የቀጥታ ሥራዎች አጠቃላይ እይታ','Cuunfaa hojii kallattii'],
+'No records are available for your account yet.':['ለመለያዎ ገና ምንም መዝገቦች አልተገኙም።','Ammaaf herrega keessaniif galmeen hin jiru.'],
+'Organization registry':['የድርጅት መዝገብ ቤት','Galmee dhaabbilee'],
+'Registered accounts':['የተመዘገቡ መለያዎች','Herrega galmaa’an'],
+'My assigned repair reports':['የእኔ የተመደቡ የጥገና ሪፖርቶች','Gabaasota suphaa natti ramadaman'],
+'Current activity and totals from your authorized AquaFix records.':['ከተፈቀዱልዎት የAquaFix መዝገቦች የአሁኑ እንቅስቃሴና ድምሮች።','Sochii ammaa fi waliigala galmeewwan AquaFix hayyamaman irraa.'],
+'Verified active accounts available in the AquaFix network.':['በAquaFix አውታረ መረብ ውስጥ የሚገኙ የተረጋገጡ ንቁ መለያዎች።','Herrega mirkanaa’anii hojii irra jiran networkii AquaFix keessatti argaman.'],
+'Update your contact details. Account role and email address are controlled by verification and administrator policy.':['የመገናኛ ዝርዝሮችዎን ያዘምኑ። የመለያ ሚናና ኢሜይል በማረጋገጫና በአስተዳዳሪ ፖሊሲ ይቆጣጠራሉ።','Odeeffannoo qunnamtii keessan haaromsaa. Gaheen herregaa fi imeeliin mirkaneessaa fi imaammata bulchaan to’atamu.'],
+
 'You are offline. The AquaFix app shell is available, but live records and saving require an internet connection.':['ከኢንተርኔት ጋር አልተገናኙም። የAquaFix መተግበሪያ መሠረታዊ ገጽ ይገኛል፤ የቀጥታ መዝገቦችን ለማየትና ለማስቀመጥ ኢንተርኔት ያስፈልጋል።','Interneetii irraa citeera. Fuulli bu’uuraa AquaFix ni jira; galmeewwan kallattii ilaaluuf fi kuusuuf interneetii barbaachisa.'],
 'Offline application shell':['የኦፍላይን መተግበሪያ መሠረት','Bu’uura appii offline']
 }
