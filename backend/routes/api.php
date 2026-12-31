@@ -24,6 +24,8 @@ Route::prefix('v1')->group(function(){
  });
  Route::middleware('auth:sanctum')->group(function(){
   Route::get('/dashboard',[DashboardController::class,'show']);
+  Route::get('/profile',[DashboardController::class,'profile']);
+  Route::patch('/profile',[DashboardController::class,'updateProfile']);
   Route::get('/water-points',[WaterPointController::class,'index']);
   Route::post('/water-points',[WaterPointController::class,'store']);
   Route::get('/water-points/{waterPoint}',[WaterPointController::class,'show']);
