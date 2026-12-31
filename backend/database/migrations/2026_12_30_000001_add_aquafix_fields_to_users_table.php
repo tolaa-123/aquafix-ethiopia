@@ -32,16 +32,12 @@ return new class extends Migration
             ->havingRaw('COUNT(*) > 1')
             ->exists();
 
-        if (!$hasDuplicatePhones && !Schema::hasIndex('users', 'aquafix_users_phone_unique')) {
-            Schema::table('users', fn (Blueprint $table) => $table->unique('phone', 'aquafix_users_phone_unique'));
+        if (!$hasDuplicatePhones) {
+            DB::statement('CREATE UNIQUE INDEX IF NOT EXISTS aquafix_users_phone_unique ON users (phone)');
         }
 
-        if (!Schema::hasIndex('users', 'users_role_index')) {
-            Schema::table('users', fn (Blueprint $table) => $table->index('role'));
-        }
-        if (!Schema::hasIndex('users', 'users_is_active_index')) {
-            Schema::table('users', fn (Blueprint $table) => $table->index('is_active'));
-        }
+        DB::statement('CREATE INDEX IF NOT EXISTS users_role_index ON users (role)');
+        DB::statement('CREATE INDEX IF NOT EXISTS users_is_active_index ON users (is_active)');
     }
 
     public function down(): void
