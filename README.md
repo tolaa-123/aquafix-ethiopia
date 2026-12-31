@@ -1,48 +1,61 @@
 # AquaFix Ethiopia
 
-AquaFix is a role-based rural water infrastructure maintenance and spare-parts coordination platform for Ethiopia.
+AquaFix is a role-based platform for coordinating rural water-point maintenance and spare-parts supply in Ethiopia.
 
-## Live frontend
+## Frontend
 
-Production frontend: https://aquafix-ethiopia-dk5f1lne4-akkam.vercel.app
+The frontend is built with React, TypeScript, Vite and Tailwind CSS.
 
-## Repository structure
+It includes:
 
-- Root: React + TypeScript + Vite public website, authentication screens and role-specific dashboard shell.
-- backend/: Laravel 12 API foundation, authentication, contact verification, user roles, water-point and breakdown-report API foundations.
-- docs/backend-api-contract.md: frontend/backend integration contract.
+- Public project website and responsive navigation.
+- English, Amharic and Afaan Oromo language preferences.
+- Light and dark appearance preferences.
+- Login, community registration, contact verification, forgot-password and reset-password screens.
+- Five role-specific workspaces:
+  - Administrator: overview, user management, organizations, water points, breakdown reports, work-order tracking, spare parts, suppliers, reports and profile.
+  - Supervisor / Woreda Officer: overview, breakdown review, repair tracking, technician directory, water points, spare parts, suppliers, reports and profile.
+  - Technician: assignments, inspection records, repair history, parts requests, availability and profile.
+  - Supplier: inventory, quotations, orders and business profile.
+  - Community / WASHCO: water points, breakdown reporting, service requests, maintenance history and profile.
+- Search, filters, status workflows, loading/error/empty states and retry controls in the relevant modules.
+- Responsive dashboard navigation, keyboard focus styles and reduced-motion support.
 
-## Current implementation
+## Account and role policy
 
-### Frontend
-- Responsive public website and header.
-- Login, registration, contact verification form, forgot-password and reset-password screens.
-- Role-specific authenticated dashboard shells.
-- Clear backend-not-connected states instead of fake sign-in or fake operational data.
-- Frontend production build succeeded on Vercel for commit bb779a5.
+- Public registration is restricted to Community / WASHCO.
+- Administrator, Supervisor, Technician and Supplier accounts and role assignments are controlled by an authorized administrator.
+- Login uses the role returned by the API. The browser does not offer a role selector and does not silently route unknown roles into a different workspace.
 
-### Laravel API source
-- Laravel 12 + Sanctum session-authentication foundation.
-- Roles: administrator, supervisor, technician, supplier and community.
-- Public registration restricted to community, technician and supplier.
-- CLI first-administrator provisioning command: aqua:make-admin.
-- Administrator-only user listing and invitations.
-- Email verification and email password reset flow.
-- Configurable SMS verification adapter; provider contract and credentials still need to be configured.
-- Authenticated water-point and breakdown-report API foundations.
-- Migrations for users, verification, sessions, password resets, tokens, water points and breakdown reports.
-- GitHub Actions quality workflow for frontend build and PHP syntax/composer validation.
+## Frontend configuration
 
-## Important limitations
+Set `VITE_API_URL` to the base URL of the AquaFix Laravel API before building the frontend for an integrated environment. When this variable is not configured, account and live-data operations show service-unavailable states rather than pretending to save data.
 
-The Laravel API has not yet been installed, executed, tested against MySQL or deployed. The frontend Vercel deployment does not host the Laravel backend. No VITE_API_URL is configured yet. Therefore real account creation, login, verification, dashboard data and report persistence are not live. Phone password recovery, complete organization/workspace isolation, audit logs, work orders, parts inventory, supplier workflows, full dashboards, notification delivery and production security testing remain outstanding.
+The frontend source is maintained on the `main` branch. Vercel deployment is intentionally separate from frontend source completion and can be performed when deployment capacity is available.
 
-Do not use the platform with real operational data until the backend is deployed, configured and tested.
+## Backend integration boundary
+
+Dashboard modules call the versioned API under `/api/v1`. The frontend is not a substitute for server-side authentication, authorization, validation, organization scoping or persistence. Those guarantees must be enforced and tested by the backend before production use.
+
+Phone-based password recovery, notification delivery, file/photo evidence upload, payment and delivery integrations, and end-to-end testing with real role accounts must not be considered complete unless the corresponding backend services are implemented and verified.
 
 ## Technology
 
-- React, TypeScript, Tailwind CSS, Vite
-- Laravel 12, PHP 8.2+
-- MySQL
-- Laravel Sanctum
-- Vercel frontend hosting; separate PHP/Laravel hosting required
+- React 18, TypeScript, Vite, Tailwind CSS and Lucide icons
+- Laravel API (separate backend application)
+- PostgreSQL as the preferred application database
+- GitHub Actions for automated quality checks
+- Vercel as the planned frontend hosting platform
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
+
+Run the production TypeScript and Vite build:
+
+```bash
+npm run build
+```
