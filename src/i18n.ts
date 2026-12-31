@@ -156,7 +156,10 @@ const phrases: Record<string, [string,string]> = {
 'Offline application shell':['የኦፍላይን መተግበሪያ መሠረት','Bu’uura appii offline'],
 'Community / WASHCO members can register directly. Woreda officers, technicians, suppliers and partner users receive accounts and roles from an authorized AquaFix administrator.':['የማህበረሰብ / WASHCO አባላት በቀጥታ መመዝገብ ይችላሉ። የወረዳ ባለሙያዎች፣ ቴክኒሻኖች፣ አቅራቢዎችና አጋሮች መለያና ሚና ከተፈቀደለት የAquaFix አስተዳዳሪ ያገኛሉ።','Miseenson Hawaasaa / WASHCO kallattiin galmaa’uu danda’u. Hojjettoonni waajjira bishaanii, teeknishaanonni, dhiyeessitoonni fi michoonni herregaa fi gahee isaanii bulchaa AquaFix hayyamame irraa argatu.'],
 'Sign in to technician workspace':['ወደ የቴክኒሻን የሥራ ቦታ ይግቡ','Iddoo hojii teeknishaanii seenaa'],
-'Sign in to supplier workspace':['ወደ የአቅራቢ የሥራ ቦታ ይግቡ','Iddoo hojii dhiyeessaa seenaa']
+'Sign in to supplier workspace':['ወደ የአቅራቢ የሥራ ቦታ ይግቡ','Iddoo hojii dhiyeessaa seenaa'],
+'Create a community account':['የማህበረሰብ መለያ ይፍጠሩ','Herrega hawaasaa uumaa'],
+'Register as a community':['እንደ ማህበረሰብ ይመዝገቡ','Akka hawaasaatti galmaa’aa'],
+'Community account':['የማህበረሰብ መለያ','Herrega hawaasaa']
 }
 const reverse = new Map<string,string>()
 for (const [en, pair] of Object.entries(phrases)) { reverse.set(en,en); reverse.set(pair[0],en); reverse.set(pair[1],en) }
