@@ -19,6 +19,16 @@ class DashboardController extends Controller
         $user = $request->user();
         $reports = BreakdownReport::query();
         $points = WaterPoint::query();
+        if ($user->role === 'supervisor') {
+            $organization = $user->organization;
+            if (!$organization || !$organization->is_active || !$organization->woreda) {
+                $reports->whereRaw('1 = 0');
+                $points->whereRaw('1 = 0');
+            } else {
+                $reports->whereHas('waterPoint', fn ($query) => $query->where('woreda', $organization->woreda));
+                $points->where('woreda', $organization->woreda);
+            }
+        }
         if ($user->role === 'community') {
             $reports->where('reported_by', $user->id);
             $points->where('created_by', $user->id);
@@ -58,7 +68,7 @@ class DashboardController extends Controller
             $metrics = [
                 ['Reports to review', (clone $reports)->whereIn('status', ['submitted', 'under_review'])->count(), 'Reports awaiting validation'],
                 ['Assigned repairs', (clone $reports)->whereIn('status', ['assigned', 'in_progress'])->count(), 'Breakdown reports assigned or underway'],
-                ['Technicians available', User::where('role', 'technician')->where('is_active', true)->count(), 'Active technician accounts'],
+                ['Technicians available', User::where('role', 'technician')->where('is_active', true)->where('organization_id', $user->organization_id)->count(), 'Active technician accounts'],
                 ['Resolved reports', (clone $reports)->where('status', 'resolved')->count(), 'Reports marked resolved'],
             ];
         }
@@ -139,7 +149,7 @@ class DashboardController extends Controller
     public function users(Request $request)
     {
         $query = User::query()
-            ->select('id', 'name', 'email', 'phone', 'role', 'is_active', 'email_verified_at', 'phone_verified_at', 'created_at')
+            ->select('id', 'name', 'email', 'phone', 'role', 'organization_id', 'is_active', 'email_verified_at', 'phone_verified_at', 'created_at')
             ->latest();
 
         if ($request->filled('search')) {
@@ -221,6 +231,7 @@ class DashboardController extends Controller
             'phone' => ['sometimes', 'nullable', 'string', 'max:25', 'unique:users,phone,' . $user->id],
             'role' => ['sometimes', 'required', 'in:administrator,supervisor,technician,supplier,community'],
             'is_active' => ['sometimes', 'required', 'boolean'],
+            'organization_id' => ['sometimes', 'nullable', 'exists:organizations,id'],
         ]);
 
         if ($user->is($request->user()) && (
@@ -266,7 +277,7 @@ class DashboardController extends Controller
         return response()->json([
             'message' => 'User account updated.',
             'user' => $user->fresh()->only([
-                'id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at',
+                'id', 'name', 'email', 'phone', 'role', 'organization_id', 'is_active', 'created_at',
             ]),
         ]);
     }
@@ -278,7 +289,18 @@ class DashboardController extends Controller
             'users' => User::query()
                 ->where('role', $role)
                 ->where('is_active', true)
-                ->select('id', 'name', 'email', 'phone', 'role', 'is_available', 'created_at')
+                ->when($request->user()->role === 'supervisor', function ($query) use ($request) {
+                    $organization = $request->user()->organization;
+                    if (!$organization || !$organization->is_active || !$organization->woreda) {
+                        $query->whereRaw('1 = 0');
+                    } elseif ($role === 'technician') {
+                        $query->where(function ($builder) use ($organization) {
+                            $builder->where('organization_id', $organization->id)
+                                ->orWhereHas('assignedReports.waterPoint', fn ($points) => $points->where('woreda', $organization->woreda));
+                        });
+                    }
+                })
+                ->select('id', 'name', 'email', 'phone', 'role', 'organization_id', 'is_available', 'created_at')
                 ->orderBy('name')
                 ->paginate(25),
         ]);
