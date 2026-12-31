@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { applyTheme, Language, Theme, translateDocument } from './i18n'
-import { ArrowRight, ArrowUpRight, CheckCircle2, Droplets, Globe2, Menu, ShieldCheck, Sprout, Users, Wrench, X, Mail, LockKeyhole, Phone, Building2, Eye, EyeOff } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bell, CheckCircle2, ChevronDown, Droplets, Globe2, Menu, Plus, Search, ShieldCheck, Sprout, Users, Wrench, X, Mail, LockKeyhole, Phone, Building2, Eye, EyeOff } from 'lucide-react'
 
 const API = (import.meta as any).env?.VITE_API_URL?.replace(/\/$/, '') || ''
 type Role = 'administrator' | 'supervisor' | 'technician' | 'supplier' | 'community'
@@ -351,5 +351,5 @@ function DashboardShell(){
 }
 function StatusPill({value}:{value:string}){const type=value.toLowerCase().includes('review')||value.toLowerCase().includes('new')?'warning':value.toLowerCase().includes('completed')||value.toLowerCase().includes('resolved')||value.toLowerCase().includes('ready')?'success':value.toLowerCase().includes('progress')||value.toLowerCase().includes('assigned')?'info':'neutral';return <span className={'status-pill '+type}>{value}</span>}
 function metricGlyph(i:number){return [<Users size={18}/>,<Droplets size={18}/>,<ClipboardGlyph/>,<Wrench size={18}/>][i%4]}
-function BellGlyph(){return <span className="glyph-text">♧</span>}function ChevronGlyph(){return <span className="glyph-text">⌄</span>}function PlusGlyph(){return <span className="glyph-text">＋</span>}function SearchGlyph(){return <span className="glyph-text">⌕</span>}
+function BellGlyph(){return <Bell size={17}/>}function ChevronGlyph(){return <ChevronDown size={16}/>}function PlusGlyph(){return <Plus size={16}/>}function SearchGlyph(){return <Search size={16}/>}
 export default function App(){const {language,theme}=useSitePreferences();useEffect(()=>{applyTheme(theme);translateDocument(language);const observer=new MutationObserver(()=>translateDocument(language));observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});return()=>observer.disconnect()},[language,theme]);const path=window.location.pathname.replace(/\/$/,'')||'/';if(path==='/login')return <AuthPage mode="login"/>;if(path==='/register')return <AuthPage mode="register"/>;if(path==='/forgot-password')return <ForgotPassword/>;if(path==='/reset-password')return <ResetPassword/>;if(path.startsWith('/dashboard'))return <DashboardShell/>;return <Landing/>}
