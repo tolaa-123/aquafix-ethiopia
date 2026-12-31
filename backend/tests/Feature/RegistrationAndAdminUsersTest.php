@@ -372,15 +372,23 @@ class RegistrationAndAdminUsersTest extends TestCase
         ]);
 
         Sanctum::actingAs($admin);
-        $this->patchJson('/api/v1/admin/users/' . $supervisor->id, [
-            'organization_id' => $organization->id,
-        ])->assertUnprocessable();
         $this->patchJson('/api/v1/admin/users/' . $technician->id, [
             'organization_id' => $organization->id,
         ])->assertOk()->assertJsonPath('user.organization_id', $organization->id);
         $this->patchJson('/api/v1/admin/users/' . $supervisor->id, [
             'organization_id' => $organization->id,
         ])->assertOk()->assertJsonPath('user.organization_id', $organization->id);
+        $community = User::create([
+            'name' => 'Community Account',
+            'email' => 'scope-community@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'community',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $this->patchJson('/api/v1/admin/users/' . $community->id, [
+            'organization_id' => $organization->id,
+        ])->assertUnprocessable();
 
         $inside = WaterPoint::create([
             'public_id' => 'AFW-GURSUM1',
