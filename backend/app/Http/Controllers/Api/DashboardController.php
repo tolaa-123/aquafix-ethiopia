@@ -3,6 +3,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\WaterPoint;
+use App\Models\BreakdownReport;
 use App\Services\ContactVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
