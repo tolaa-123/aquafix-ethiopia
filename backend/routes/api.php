@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\WaterPointController;
 use App\Http\Controllers\Api\BreakdownReportController;
 use App\Http\Controllers\Api\SparePartController;
 use App\Http\Controllers\Api\PartsRequestController;
+use App\Http\Controllers\Api\OrganizationController;
 Route::prefix('v1')->group(function(){
  Route::get('/health/database',function(){try{$schema=DB::selectOne("select current_schema() as schema_name, to_regclass('migrations') as migrations_table, to_regclass('users') as users_table, to_regclass('users_email_unique') as email_unique_index");$columns=DB::select("select column_name from information_schema.columns where table_schema=current_schema() and table_name='users' order by ordinal_position");$applied=Schema::hasTable('migrations')?DB::table('migrations')->orderBy('id')->pluck('migration')->all():[];return response()->json(['status'=>'ok','database'=>'connected','schema'=>$schema->schema_name,'migrations_table'=>$schema->migrations_table,'users_table'=>$schema->users_table,'email_unique_index'=>$schema->email_unique_index,'users_columns'=>array_map(fn($column)=>$column->column_name,$columns),'applied_migrations'=>$applied]);}catch(\Throwable $exception){report($exception);return response()->json(['status'=>'error','database'=>'unavailable'],503);}});
  Route::prefix('auth')->group(function(){
@@ -52,5 +53,8 @@ Route::prefix('v1')->group(function(){
   Route::get('/admin/users',[DashboardController::class,'users']);
   Route::post('/admin/users',[DashboardController::class,'storeUser']);
   Route::patch('/admin/users/{user}',[DashboardController::class,'updateUser']);
+  Route::get('/admin/organizations',[OrganizationController::class,'index']);
+  Route::post('/admin/organizations',[OrganizationController::class,'store']);
+  Route::patch('/admin/organizations/{organization}',[OrganizationController::class,'update']);
  });
 });
