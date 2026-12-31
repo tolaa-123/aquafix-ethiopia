@@ -467,6 +467,17 @@ class RegistrationAndAdminUsersTest extends TestCase
             'woreda' => 'Kersa',
             'scheme_type' => 'hand_pump',
         ])->assertForbidden();
+        Sanctum::actingAs($technician->fresh());
+        $this->getJson('/api/v1/water-points')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/water-points/' . $inside->id)->assertOk();
+        $this->getJson('/api/v1/water-points/' . $outside->id)->assertForbidden();
+        $this->postJson('/api/v1/water-points', [
+            'name' => 'Technician-created point',
+            'region' => 'Oromia',
+            'zone' => 'East Hararghe',
+            'woreda' => 'Gursum',
+            'scheme_type' => 'hand_pump',
+        ])->assertForbidden();
     }
 
 }
