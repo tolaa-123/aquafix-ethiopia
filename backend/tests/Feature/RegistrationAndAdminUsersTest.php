@@ -126,4 +126,26 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertUnprocessable();
     }
 
+    public function test_administrator_overview_returns_database_counts(): void
+    {
+        $admin = User::create([
+            'name' => 'Overview Admin',
+            'email' => 'overview-admin@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'administrator',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/v1/admin/overview')
+            ->assertOk()
+            ->assertJsonPath('metrics.users', 1)
+            ->assertJsonPath('metrics.active_users', 1)
+            ->assertJsonPath('metrics.water_points', 0)
+            ->assertJsonPath('metrics.open_reports', 0)
+            ->assertJsonPath('recent_reports', []);
+    }
+
 }
