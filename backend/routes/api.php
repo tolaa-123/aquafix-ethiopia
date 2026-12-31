@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\WaterPointController;
 use App\Http\Controllers\Api\BreakdownReportController;
+use App\Http\Controllers\Api\SparePartController;
+use App\Http\Controllers\Api\PartsRequestController;
 Route::prefix('v1')->group(function(){
  Route::get('/health/database',function(){try{$schema=DB::selectOne("select current_schema() as schema_name, to_regclass('migrations') as migrations_table, to_regclass('users') as users_table, to_regclass('users_email_unique') as email_unique_index");$columns=DB::select("select column_name from information_schema.columns where table_schema=current_schema() and table_name='users' order by ordinal_position");$applied=Schema::hasTable('migrations')?DB::table('migrations')->orderBy('id')->pluck('migration')->all():[];return response()->json(['status'=>'ok','database'=>'connected','schema'=>$schema->schema_name,'migrations_table'=>$schema->migrations_table,'users_table'=>$schema->users_table,'email_unique_index'=>$schema->email_unique_index,'users_columns'=>array_map(fn($column)=>$column->column_name,$columns),'applied_migrations'=>$applied]);}catch(\Throwable $exception){report($exception);return response()->json(['status'=>'error','database'=>'unavailable'],503);}});
  Route::prefix('auth')->group(function(){
@@ -32,6 +34,9 @@ Route::prefix('v1')->group(function(){
   Route::get('/spare-parts',[SparePartController::class,'index']);
   Route::post('/spare-parts',[SparePartController::class,'store']);
   Route::patch('/spare-parts/{sparePart}',[SparePartController::class,'update']);
+  Route::get('/parts-requests',[PartsRequestController::class,'index']);
+  Route::post('/parts-requests',[PartsRequestController::class,'store']);
+  Route::patch('/parts-requests/{partsRequest}',[PartsRequestController::class,'update']);
  });
  Route::middleware(['auth:sanctum','role:administrator,supervisor'])->group(function(){
   Route::get('/team/directory',[DashboardController::class,'teamDirectory']);
