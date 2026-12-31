@@ -480,4 +480,60 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertForbidden();
     }
 
+
+    public function test_supplier_can_quote_pending_request_and_fulfil_only_approved_assigned_order(): void
+    {
+        $supplier = User::create([
+            'name' => 'Parts Supplier',
+            'email' => 'parts-supplier@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'supplier',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $technician = User::create([
+            'name' => 'Requesting Technician',
+            'email' => 'requesting-tech@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'technician',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $admin = User::create([
+            'name' => 'Order Admin',
+            'email' => 'order-admin@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'administrator',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $request = PartsRequest::create([
+            'request_code' => 'PQR-TEST001',
+            'requested_by' => $technician->id,
+            'part_name' => 'Pump seal kit',
+            'quantity' => 2,
+            'status' => 'pending',
+        ]);
+
+        Sanctum::actingAs($supplier);
+        $this->patchJson('/api/v1/parts-requests/' . $request->id, [
+            'status' => 'fulfilled',
+        ])->assertUnprocessable();
+        $this->patchJson('/api/v1/parts-requests/' . $request->id, [
+            'status' => 'quoted',
+            'quoted_price' => 850,
+            'supplier_notes' => 'Available from local stock.',
+        ])->assertOk()->assertJsonPath('parts_request.supplier_id', $supplier->id);
+
+        Sanctum::actingAs($admin);
+        $this->patchJson('/api/v1/parts-requests/' . $request->id, [
+            'status' => 'approved',
+        ])->assertOk();
+
+        Sanctum::actingAs($supplier->fresh());
+        $this->patchJson('/api/v1/parts-requests/' . $request->id, [
+            'status' => 'fulfilled',
+        ])->assertOk()->assertJsonPath('parts_request.status', 'fulfilled');
+    }
+
 }
