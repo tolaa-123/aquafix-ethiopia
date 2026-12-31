@@ -594,4 +594,50 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertCreated();
     }
 
+    public function test_supplier_generic_dashboard_never_exposes_breakdown_reports(): void
+    {
+        $supplier = User::create([
+            'name' => 'Scoped Supplier',
+            'email' => 'scoped-supplier@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'supplier',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $community = User::create([
+            'name' => 'Private Reporter',
+            'email' => 'private-reporter@example.test',
+            'password' => 'StrongPass123',
+            'role' => 'community',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $point = WaterPoint::create([
+            'public_id' => 'AFW-PRIVATE01',
+            'name' => 'Private community water point',
+            'region' => 'Oromia',
+            'zone' => 'East Hararghe',
+            'woreda' => 'Gursum',
+            'scheme_type' => 'hand_pump',
+            'created_by' => $community->id,
+        ]);
+        BreakdownReport::create([
+            'report_code' => 'AFR-PRIVATE01',
+            'water_point_id' => $point->id,
+            'reported_by' => $community->id,
+            'issue_type' => 'pump_failure',
+            'description' => 'The pump has stopped delivering water.',
+            'priority' => 'high',
+            'status' => 'submitted',
+        ]);
+
+        Sanctum::actingAs($supplier);
+        $this->getJson('/api/v1/dashboard')
+            ->assertOk()
+            ->assertJsonPath('user.role', 'supplier')
+            ->assertJsonPath('recent_reports', [])
+            ->assertDontSee('AFR-PRIVATE01')
+            ->assertDontSee('Private community water point');
+    }
+
 }
