@@ -38,6 +38,10 @@ Route::prefix('v1')->group(function(){
   Route::post('/parts-requests',[PartsRequestController::class,'store']);
   Route::patch('/parts-requests/{partsRequest}',[PartsRequestController::class,'update']);
  });
+ Route::middleware(['auth:sanctum','role:technician'])->group(function(){
+  Route::get('/technician/availability',[DashboardController::class,'availability']);
+  Route::put('/technician/availability',[DashboardController::class,'updateAvailability']);
+ });
  Route::middleware(['auth:sanctum','role:administrator,supervisor'])->group(function(){
   Route::get('/team/directory',[DashboardController::class,'teamDirectory']);
  });
