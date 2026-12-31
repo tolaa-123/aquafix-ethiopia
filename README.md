@@ -11,7 +11,7 @@ It includes:
 - Public project website and responsive navigation.
 - English, Amharic and Afaan Oromo language preferences.
 - Light and dark appearance preferences.
-- Login, community registration, contact verification, forgot-password and reset-password screens.
+- Login, community registration, contact verification, administrator invitation verification, forgot-password and reset-password screens.
 - Five role-specific workspaces:
   - Administrator: overview, user management, organizations, water points, breakdown reports, repair tracking, parts-request quotation approval, spare parts catalogue, suppliers, reports and profile.
   - Supervisor / Woreda Officer: overview, breakdown review, repair tracking, technician directory, water points, spare parts, suppliers, reports and profile.
