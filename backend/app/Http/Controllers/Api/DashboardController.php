@@ -113,6 +113,10 @@ class DashboardController extends Controller
         $base = BreakdownReport::query();
         if (!empty($filters['from'])) $base->whereDate('created_at', '>=', $filters['from']);
         if (!empty($filters['to'])) $base->whereDate('created_at', '<=', $filters['to']);
+        $monthExpression = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "TO_CHAR(created_at, 'YYYY-MM')";
+
         return response()->json([
             'summary' => [
                 'total_reports' => (clone $base)->count(),
@@ -122,7 +126,7 @@ class DashboardController extends Controller
             ],
             'status_breakdown' => (clone $base)->selectRaw('status, COUNT(*) as total')->groupBy('status')->orderBy('status')->get(),
             'issue_breakdown' => (clone $base)->selectRaw('issue_type, COUNT(*) as total')->groupBy('issue_type')->orderByDesc('total')->get(),
-            'monthly_reports' => (clone $base)->selectRaw("TO_CHAR(created_at, 'YYYY-MM') as month, COUNT(*) as total")->groupBy('month')->orderBy('month')->limit(12)->get(),
+            'monthly_reports' => (clone $base)->selectRaw($monthExpression . ' as month, COUNT(*) as total')->groupBy('month')->orderBy('month')->limit(12)->get(),
             'recent_reports' => (clone $base)->with(['waterPoint:id,name,woreda', 'reporter:id,name'])->latest()->limit(100)->get()->map(fn (BreakdownReport $report) => [
                 'code' => $report->report_code, 'water_point' => $report->waterPoint?->name,
                 'woreda' => $report->waterPoint?->woreda, 'issue_type' => $report->issue_type,
