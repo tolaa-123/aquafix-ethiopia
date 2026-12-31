@@ -13,7 +13,7 @@ class BreakdownReportController extends Controller {
   if($r->user()->role==='supervisor'){
    $organization=$r->user()->organization;
    if(!$organization||!$organization->is_active||!$organization->woreda)$q->whereRaw('1 = 0');
-   else $q->whereHas('waterPoint',fn($point)=>$point->where('woreda',$organization->woreda));
+   else $q->whereHas('waterPoint',fn($point)=>$point->where('woreda',$organization->woreda)->when($organization->region,fn($q)=>$q->where('region',$organization->region))->when($organization->zone,fn($q)=>$q->where('zone',$organization->zone)));
   }
   if($r->user()->role==='supplier')abort(403);
   return response()->json($q->paginate(20));
@@ -25,7 +25,7 @@ class BreakdownReportController extends Controller {
   abort_if($r->user()->role==='community'&&$point->created_by!==$r->user()->id,403);
   if($r->user()->role==='supervisor'){
    $organization=$r->user()->organization;
-   abort_unless($organization&&$organization->is_active&&$organization->woreda===$point->woreda,403);
+   abort_unless($organization&&$organization->is_active&&$organization->woreda===$point->woreda&&(!$organization->region||$organization->region===$point->region)&&(!$organization->zone||$organization->zone===$point->zone),403);
   }
   $report=BreakdownReport::create($d+['report_code'=>'AFR-'.Str::upper(Str::random(8)),'reported_by'=>$r->user()->id,'status'=>'submitted']);
   return response()->json(['report'=>$report->load('waterPoint')],201);
@@ -45,7 +45,7 @@ class BreakdownReportController extends Controller {
  }
  private function authorizeSupervisorScope(Request $r,BreakdownReport $report):void{
   $organization=$r->user()->organization;
-  abort_unless($organization&&$organization->is_active&&$organization->woreda&&$report->waterPoint&&$report->waterPoint->woreda===$organization->woreda,403);
+  abort_unless($organization&&$organization->is_active&&$organization->woreda&&$report->waterPoint&&$report->waterPoint->woreda===$organization->woreda&&(!$organization->region||$report->waterPoint->region===$organization->region)&&(!$organization->zone||$report->waterPoint->zone===$organization->zone),403);
  }
  private function authorizeView(Request $r,BreakdownReport $report):void{
   $u=$r->user();if($u->role==='administrator')return;
