@@ -48,7 +48,11 @@ class AuthController extends Controller {
   if (!$user) throw ValidationException::withMessages(['identity'=>'No pending account was found for this email address or phone number. Please register again using the same contact method.']);
   $v=VerificationCode::where('user_id',$user->id)->whereNull('used_at')->latest()->first();
   if(!$v||$v->expires_at->isPast()||$v->attempts>=5||!hash_equals($v->code_hash,hash('sha256',$d['code']))){if($v)$v->increment('attempts');throw ValidationException::withMessages(['code'=>'Verification code is invalid or expired.']);}
-  DB::transaction(function()use($v,$user){$v->update(['used_at'=>now()]);$user->forceFill($user->email?['email_verified_at'=>now(),'is_active'=>true]:['phone_verified_at'=>now(),'is_active'=>true])->save();});
+  // Keep account activation independent from the verification-code write. This avoids
+  // leaving the PostgreSQL pooled connection in an aborted transaction if either
+  // statement encounters a schema/constraint issue, and allows the user to retry.
+  $user->forceFill($user->email?['email_verified_at'=>now(),'is_active'=>true]:['phone_verified_at'=>now(),'is_active'=>true])->save();
+  $v->forceFill(['used_at'=>now()])->save();
   if($user->must_set_password && $user->email){$token=Password::createToken($user);$url=rtrim(env('FRONTEND_URL',''),'/').'/reset-password?token='.urlencode($token).'&email='.urlencode($user->email);Mail::raw("Your AquaFix account invitation is verified. Set your password using this link: {$url}",fn($mail)=>$mail->to($user->email)->subject('Complete your AquaFix account setup'));}
   return response()->json(['message'=>$user->must_set_password?'Contact verified. Check your email for a secure link to set your password.':'Contact verified. You can now sign in.']);
  }
