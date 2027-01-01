@@ -728,6 +728,44 @@ class RegistrationAndAdminUsersTest extends TestCase
         Http::assertSent(fn ($request) => $request['to'] === '+251912345678');
     }
 
+    public function test_phone_verification_accepts_the_same_local_number_used_during_registration(): void
+    {
+        config(['services.afromessage.token' => 'test-api-token']);
+        $verificationCode = null;
+
+        Http::fake([
+            'https://api.afromessage.com/api/send' => function ($request) use (&$verificationCode) {
+                preg_match('/(\\d{6})/', $request['message'], $matches);
+                $verificationCode = $matches[1] ?? null;
+
+                return Http::response([
+                    'acknowledge' => 'success',
+                    'response' => ['message_id' => 'verification-test-message'],
+                ], 200);
+            },
+        ]);
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Phone Verification Member',
+            'phone' => '0912345678',
+            'password' => 'StrongPass123',
+            'password_confirmation' => 'StrongPass123',
+        ])->assertCreated();
+
+        $this->assertNotNull($verificationCode);
+
+        $this->postJson('/api/v1/auth/verify', [
+            'identity' => '0912345678',
+            'code' => $verificationCode,
+        ])->assertOk()
+            ->assertJsonPath('message', 'Contact verified. You can now sign in.');
+
+        $this->assertDatabaseHas('users', [
+            'phone' => '+251912345678',
+            'is_active' => 1,
+        ]);
+    }
+
     public function test_phone_registration_returns_field_validation_for_invalid_ethiopian_number(): void
     {
         $this->postJson('/api/v1/auth/register', [
