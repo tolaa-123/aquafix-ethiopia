@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\User;
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Validator;
+use App\Models\User;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class CreateAdministrator extends Command
 {
@@ -48,11 +48,11 @@ class CreateAdministrator extends Command
                 DB::statement('LOCK TABLE users IN EXCLUSIVE MODE');
 
                 if (User::query()->where('role', 'administrator')->exists()) {
-                    throw new \\RuntimeException('An administrator account already exists. Use the existing administrator to invite or promote users.');
+                    throw new \RuntimeException('An administrator account already exists. Use the existing administrator to invite or promote users.');
                 }
 
                 if (User::query()->where('email', $email)->orWhere('phone', $email)->exists()) {
-                    throw new \\RuntimeException('An account already uses this email or identifier. Choose a different administrator email.');
+                    throw new \RuntimeException('An account already uses this email or identifier. Choose a different administrator email.');
                 }
 
                 return User::create([
@@ -66,7 +66,7 @@ class CreateAdministrator extends Command
                     'must_set_password' => false,
                 ]);
             });
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $this->error($exception->getMessage());
             return self::FAILURE;
         }
