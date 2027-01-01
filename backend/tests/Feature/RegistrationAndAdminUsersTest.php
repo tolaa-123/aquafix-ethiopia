@@ -665,7 +665,7 @@ class RegistrationAndAdminUsersTest extends TestCase
         ])->assertCreated()->assertJsonPath('verification_required', true);
 
         $this->assertDatabaseHas('users', [
-            'phone' => '0912345678',
+            'phone' => '+251912345678',
             'role' => 'community',
             'is_active' => 0,
         ]);
@@ -699,11 +699,44 @@ class RegistrationAndAdminUsersTest extends TestCase
             'phone' => '0912345678',
             'password' => 'StrongPass123',
             'password_confirmation' => 'StrongPass123',
-        ])->assertServerError();
+        ])->assertStatus(503)->assertJsonPath('message', 'We could not send the SMS verification code. Check your phone number and AfroMessage sender configuration, then try again.');
 
         $this->assertDatabaseMissing('users', [
             'phone' => '0912345678',
         ]);
+    }
+
+
+    public function test_phone_registration_normalizes_common_ethiopian_number_formats(): void
+    {
+        config(['services.afromessage.token' => 'test-api-token']);
+        Http::fake([
+            'https://api.afromessage.com/api/send' => Http::response([
+                'acknowledge' => 'success',
+                'response' => ['message_id' => 'normalized-test-message'],
+            ], 200),
+        ]);
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Normalized Phone Member',
+            'phone' => '+251 91-234-5678',
+            'password' => 'StrongPass123',
+            'password_confirmation' => 'StrongPass123',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('users', ['phone' => '+251912345678']);
+        Http::assertSent(fn ($request) => $request['to'] === '+251912345678');
+    }
+
+    public function test_phone_registration_returns_field_validation_for_invalid_ethiopian_number(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Invalid Phone Member',
+            'phone' => '12345',
+            'password' => 'StrongPass123',
+            'password_confirmation' => 'StrongPass123',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['phone']);
     }
 
 }
