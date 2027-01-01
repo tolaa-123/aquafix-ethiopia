@@ -626,3 +626,51 @@ body.dark-mode .empty-results{color:#b9cdbf}
  .dashboard-heading .dashboard-back-button{width:30px;height:30px;flex-basis:30px}
  .topbar-actions .language-control select{font-size:9px}
 }
+
+
+/* Match the dashboard header to the left navigation sidebar */
+.role-dashboard .dashboard-topbar{
+  background:#123f30 !important;
+  color:#f4fbf6;
+  border:1px solid rgba(220,245,229,.12);
+  border-radius:16px;
+  padding:16px 20px;
+  box-shadow:0 12px 30px rgba(10,48,32,.16);
+}
+.role-dashboard .dashboard-heading h1{color:#ffffff !important}
+.role-dashboard .dashboard-heading p{color:#c4dfce !important}
+.role-dashboard .dashboard-heading h1:after{background:#8bc9a2}
+.role-dashboard .dashboard-header-divider{background:rgba(225,245,232,.25)}
+.role-dashboard .dashboard-header-identity>.site-brand{color:#ffffff !important}
+.role-dashboard .dashboard-header-identity>.site-brand small{color:#b5d4c0 !important}
+.role-dashboard .dashboard-header-identity>.site-brand .brand-symbol{background:#e5f2e9;color:#246344}
+.role-dashboard .dashboard-back-button,
+.role-dashboard .dashboard-menu-toggle{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  color:#ffffff;
+}
+.role-dashboard .dashboard-back-button:hover,
+.role-dashboard .dashboard-menu-toggle:hover{background:rgba(255,255,255,.22);color:#ffffff}
+.role-dashboard .topbar-actions .language-control,
+.role-dashboard .topbar-actions .theme-control,
+.role-dashboard .topbar-actions .icon-action{
+  background:rgba(255,255,255,.11) !important;
+  border:1px solid rgba(255,255,255,.25) !important;
+  color:#ffffff !important;
+}
+.role-dashboard .topbar-actions .language-control select{background:transparent;color:#ffffff !important}
+.role-dashboard .topbar-actions .language-control select option{background:#ffffff;color:#173f2d}
+.role-dashboard .topbar-actions .icon-action svg{color:#ffffff}
+.role-dashboard .profile-trigger{color:#ffffff}
+.role-dashboard .profile-trigger b{color:#ffffff !important}
+.role-dashboard .profile-trigger small{color:#c3dfcd !important}
+.role-dashboard .avatar-circle{background:#e5f2e9;color:#20583a}
+.role-dashboard .profile-trigger>svg{color:#d8eee0}
+body.dark-mode .role-dashboard .dashboard-topbar{
+  background:#123f30 !important;
+  border-color:rgba(220,245,229,.12);
+}
+@media(max-width:760px){
+ .role-dashboard .dashboard-topbar{padding:10px 12px;border-radius:12px}
+}
