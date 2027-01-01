@@ -9,6 +9,7 @@ use App\Models\BreakdownReport;
 use App\Models\PartsRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -638,6 +639,71 @@ class RegistrationAndAdminUsersTest extends TestCase
             ->assertJsonPath('recent_reports', [])
             ->assertDontSee('AFR-PRIVATE01')
             ->assertDontSee('Private community water point');
+    }
+
+
+    public function test_phone_registration_sends_verification_sms_through_afromessage(): void
+    {
+        config([
+            'services.afromessage.token' => 'test-api-token',
+            'services.afromessage.identifier_id' => 'test-identifier',
+            'services.afromessage.sender_name' => null,
+        ]);
+
+        Http::fake([
+            'https://api.afromessage.com/api/send' => Http::response([
+                'acknowledge' => 'success',
+                'response' => ['message_id' => 'test-message-id'],
+            ], 200),
+        ]);
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Phone Member',
+            'phone' => '0912345678',
+            'password' => 'StrongPass123',
+            'password_confirmation' => 'StrongPass123',
+        ])->assertCreated()->assertJsonPath('verification_required', true);
+
+        $this->assertDatabaseHas('users', [
+            'phone' => '0912345678',
+            'role' => 'community',
+            'is_active' => 0,
+        ]);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://api.afromessage.com/api/send'
+                && $request->hasHeader('Authorization', 'Bearer test-api-token')
+                && $request['to'] === '+251912345678'
+                && str_contains($request['message'], 'AquaFix verification code')
+                && $request['from'] === 'test-identifier';
+        });
+    }
+
+    public function test_phone_registration_is_not_created_when_afromessage_rejects_sms(): void
+    {
+        config([
+            'services.afromessage.token' => 'test-api-token',
+            'services.afromessage.identifier_id' => null,
+            'services.afromessage.sender_name' => null,
+        ]);
+
+        Http::fake([
+            'https://api.afromessage.com/api/send' => Http::response([
+                'acknowledge' => 'error',
+                'response' => ['errors' => ['Sender is not approved.']],
+            ], 200),
+        ]);
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Rejected Phone Member',
+            'phone' => '0912345678',
+            'password' => 'StrongPass123',
+            'password_confirmation' => 'StrongPass123',
+        ])->assertServerError();
+
+        $this->assertDatabaseMissing('users', [
+            'phone' => '0912345678',
+        ]);
     }
 
 }
