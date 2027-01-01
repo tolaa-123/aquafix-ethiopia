@@ -12,7 +12,7 @@ class BootstrapAdministratorController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
-        $configuredToken = (string) env('AQUAFIX_ADMIN_BOOTSTRAP_TOKEN', '');
+        $configuredToken = (string) config('app.admin_bootstrap_token', '');
         $providedToken = (string) $request->bearerToken();
 
         if ($configuredToken === '' || $providedToken === '' || !hash_equals($configuredToken, $providedToken)) {
