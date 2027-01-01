@@ -1,10 +1,10 @@
 <?php
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\User;
-use App\\Models\\VerificationCode;
-use Illuminate\\Support\\Facades\\Http;
-use Illuminate\\Support\\Facades\\Mail;
+use App\Models\User;
+use App\Models\VerificationCode;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use RuntimeException;
 
 class ContactVerificationService
@@ -45,11 +45,7 @@ class ContactVerificationService
         }
 
         $phone = $this->normalizeEthiopianPhone($phone);
-
-        $payload = [
-            'to' => $phone,
-            'message' => $message,
-        ];
+        $payload = ['to' => $phone, 'message' => $message];
 
         $identifier = config('services.afromessage.identifier_id');
         $sender = config('services.afromessage.sender_name');
@@ -69,7 +65,6 @@ class ContactVerificationService
             ->post('https://api.afromessage.com/api/send', $payload);
 
         $response->throw();
-
         $body = $response->json();
 
         if (! is_array($body) || ($body['acknowledge'] ?? null) !== 'success') {
@@ -82,7 +77,7 @@ class ContactVerificationService
 
     private function normalizeEthiopianPhone(?string $phone): string
     {
-        $digits = preg_replace('/\\D+/', '', (string) $phone);
+        $digits = preg_replace('/\D+/', '', (string) $phone);
 
         if (str_starts_with($digits, '0') && strlen($digits) === 10) {
             $digits = '251'.substr($digits, 1);
@@ -90,7 +85,7 @@ class ContactVerificationService
             $digits = '251'.$digits;
         }
 
-        if (! preg_match('/^251[79]\\d{8}$/', $digits)) {
+        if (! preg_match('/^251[79]\d{8}$/', $digits)) {
             throw new RuntimeException('Enter a valid Ethiopian mobile number, such as +251912345678.');
         }
 
