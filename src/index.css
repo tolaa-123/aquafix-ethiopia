@@ -491,3 +491,42 @@ body.dark-mode .metric-card:hover,body.dark-mode .dashboard-panel:hover{border-c
 body.dark-mode .dashboard-table tbody tr:hover{background:#203328}
 body.dark-mode .topbar-actions .language-control,body.dark-mode .topbar-actions .theme-control,body.dark-mode .icon-action{background:#1c2d23;border-color:#344b3b}
 body.dark-mode .profile-trigger:hover,body.dark-mode .profile-trigger[aria-expanded=true]{background:#1c2d23;border-color:#344b3b}
+
+
+/* Refined dashboard title row and contextual back navigation */
+.dashboard-heading{gap:12px}
+.dashboard-heading>div{min-width:0}
+.dashboard-heading h1{margin:0 0 5px;font-size:clamp(24px,2.15vw,30px);font-weight:750;letter-spacing:-1.15px;line-height:1.2}
+.dashboard-heading p{margin:0;max-width:650px}
+.dashboard-back-button{
+  display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;
+  border:1px solid #dce8df;border-radius:12px;background:#fff;color:#286344;
+  box-shadow:0 3px 10px #153c2a0a;
+  cursor:pointer;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.dashboard-back-button:hover{transform:translateX(-2px);background:#edf6ef;border-color:#b9d7c2;box-shadow:0 6px 15px #153c2a12}
+.dashboard-back-button:focus-visible,.dashboard-menu-toggle:focus-visible,.profile-trigger:focus-visible,.icon-action:focus-visible{outline:3px solid #80bd95;outline-offset:3px}
+.dashboard-menu-toggle{border-radius:11px;box-shadow:0 3px 10px #153c2a0a}
+.dashboard-topbar{min-height:94px}
+.dashboard-heading h1:after{content:"";display:block;width:34px;height:3px;margin-top:9px;border-radius:3px;background:linear-gradient(90deg,#2c8058,#b2d8bd)}
+.dashboard-welcome{isolation:isolate}
+.dashboard-welcome>*{position:relative;z-index:1}
+.dashboard-welcome:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,#ffffff13,transparent 30%),linear-gradient(115deg,transparent 55%,#ffffff08);pointer-events:none;z-index:0}
+.dashboard-panel,.metric-card{backdrop-filter:saturate(1.08)}
+.dashboard-panel{box-shadow:0 5px 22px #173e2a07}
+.metric-card{box-shadow:0 5px 18px #173e2a07}
+.metric-icon{box-shadow:inset 0 0 0 1px #ffffff70}
+.status-pill{letter-spacing:.1px}
+.subtle-button:focus-visible,.button-primary:focus-visible,.quick-actions button:focus-visible{outline:3px solid #8bc69c;outline-offset:2px}
+@media(max-width:760px){
+ .dashboard-heading{gap:7px}
+ .dashboard-heading h1{font-size:20px}
+ .dashboard-heading h1:after{width:25px;margin-top:6px}
+ .dashboard-back-button{flex-basis:34px;width:34px;height:34px;border-radius:10px}
+ .dashboard-topbar{min-height:70px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dashboard-back-button{transition:none}
+}
+body.dark-mode .dashboard-back-button{background:#1c2d23;border-color:#344b3b;color:#c6e7d0}
+body.dark-mode .dashboard-back-button:hover{background:#263d2e;border-color:#52755e}
